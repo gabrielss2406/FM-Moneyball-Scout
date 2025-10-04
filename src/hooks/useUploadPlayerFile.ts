@@ -1,10 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import api from '@/lib/api';
-
-interface UploadVariables {
-  file: File;
-  onUploadProgress: (progress: number) => void;
-}
+import { UploadVariables } from '@/types/hooks';
 
 export const useUploadPlayerFile = () => {
   return useMutation({

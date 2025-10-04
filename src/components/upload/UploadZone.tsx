@@ -5,14 +5,7 @@ import { Progress } from "@/components/ui/progress";
 import { Upload, FileText, CheckCircle, AlertCircle, Send } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useUploadPlayerFile } from "@/hooks/useUploadPlayerFile";
-
-interface UploadFile {
-  id: string;
-  file: File;
-  name: string;
-  status: "waiting" | "uploading" | "processing" | "completed" | "error";
-  progress: number;
-}
+import { UploadFile } from "@/types/components/upload";
 
 export function UploadZone() {
   const [files, setFiles] = useState<UploadFile[]>([]);

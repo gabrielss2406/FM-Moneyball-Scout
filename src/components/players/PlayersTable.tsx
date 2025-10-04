@@ -5,23 +5,15 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Progress } from "@/components/ui/progress";
-import { Search, Filter, Download, Star, Plus } from "lucide-react";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { Search, Filter, Download, Star, Plus, EyeOff } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PlayerFilters } from "@/components/players/PlayerFilters";
+import { usePlayerStore } from "@/store/usePlayerStore";
+import { Player } from "@/types/store";
+import { PlayersTableProps } from "@/types/components/players";
 
-interface Player {
-  id: string;
-  name: string;
-  position: string;
-  age: number;
-  club: string;
-  overall: number;
-  potential: number;
-  value: string;
-  moneyballScore: number;
-}
-
-const mockPlayers: Player[] = [
+export const mockPlayers: Player[] = [
   {
     id: "1",
     name: "Bruno Silva",
@@ -31,7 +23,8 @@ const mockPlayers: Player[] = [
     overall: 78,
     potential: 86,
     value: "€15M",
-    moneyballScore: 8.4
+    moneyballScore: 8.4,
+    attributes: { pace: 80, shooting: 75, passing: 82, defending: 60, physical: 70, technical: 85, mental: 78 },
   },
   {
     id: "2", 
@@ -42,7 +35,8 @@ const mockPlayers: Player[] = [
     overall: 74,
     potential: 89,
     value: "€12M",
-    moneyballScore: 9.1
+    moneyballScore: 9.1,
+    attributes: { pace: 92, shooting: 80, passing: 70, defending: 40, physical: 65, technical: 88, mental: 75 },
   },
   {
     id: "3",
@@ -53,26 +47,23 @@ const mockPlayers: Player[] = [
     overall: 80,
     potential: 83,
     value: "€18M",
-    moneyballScore: 7.2
+    moneyballScore: 7.2,
+    attributes: { pace: 70, shooting: 50, passing: 65, defending: 85, physical: 88, technical: 70, mental: 80 },
   },
 ];
 
-export function PlayersTable() {
-  const [searchTerm, setSearchTerm] = useState("");
-  const [selectedPlayers, setSelectedPlayers] = useState<string[]>([]);
+export function PlayersTable({ players }: PlayersTableProps) {
+  const { 
+    searchTerm, 
+    setSearchTerm, 
+    hidePlayer,
+    getFilteredPlayers,
+    setFilters,
+  } = usePlayerStore();
+  
   const [showFilters, setShowFilters] = useState(false);
-  const [filters, setFilters] = useState<any>({});
 
-  const filteredPlayers = mockPlayers.filter(player => {
-    const searchMatch = player.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      player.club.toLowerCase().includes(searchTerm.toLowerCase());
-    
-    const positionMatch = !filters.position || player.position === filters.position;
-    const ageMatch = !filters.ageRange || (player.age >= filters.ageRange[0] && player.age <= filters.ageRange[1]);
-    const overallMatch = !filters.overallRange || (player.overall >= filters.overallRange[0] && player.overall <= filters.overallRange[1]);
-    
-    return searchMatch && positionMatch && ageMatch && overallMatch;
-  });
+  const filteredPlayers = getFilteredPlayers();
 
   const getScoreColor = (score: number) => {
     if (score >= 8.5) return "text-success";
@@ -145,6 +136,7 @@ export function PlayersTable() {
                   <TableHead>Potential</TableHead>
                   <TableHead>Value</TableHead>
                   <TableHead>Moneyball Score</TableHead>
+                  <TableHead>Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -177,6 +169,27 @@ export function PlayersTable() {
                       <span className={cn("text-lg font-bold", getScoreColor(player.moneyballScore))}>
                         {player.moneyballScore}
                       </span>
+                    </TableCell>
+                    <TableCell>
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button variant="ghost" size="icon">
+                            <EyeOff className="h-4 w-4" />
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                            <AlertDialogDescription>
+                              This action will hide the player from this list. You can restore hidden players from the settings.
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogAction onClick={() => hidePlayer(player.id)}>Hide Player</AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
                     </TableCell>
                   </TableRow>
                 ))}

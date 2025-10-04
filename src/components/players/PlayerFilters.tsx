@@ -8,10 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Filter, X } from "lucide-react";
-
-interface PlayerFiltersProps {
-  onFiltersChange: (filters: any) => void;
-}
+import { PlayerFiltersProps } from "@/types/components/players";
 
 export function PlayerFilters({ onFiltersChange }: PlayerFiltersProps) {
   const [filters, setFilters] = useState({
@@ -66,7 +63,6 @@ export function PlayerFilters({ onFiltersChange }: PlayerFiltersProps) {
               <SelectValue placeholder="All positions" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="">All positions</SelectItem>
               {positions.map((pos) => (
                 <SelectItem key={pos} value={pos}>
                   {pos}

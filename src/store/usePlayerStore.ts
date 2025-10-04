@@ -1,46 +1,9 @@
 import { create } from 'zustand';
-
-export interface Player {
-  id: string;
-  name: string;
-  position: string;
-  age: number;
-  club: string;
-  overall: number;
-  potential: number;
-  value: string;
-  moneyballScore: number;
-  attributes: {
-    pace: number;
-    shooting: number;
-    passing: number;
-    defending: number;
-    physical: number;
-    technical: number;
-    mental: number;
-  };
-}
-
-interface PlayerStore {
-  players: Player[];
-  selectedPlayers: string[];
-  filters: {
-    position: string;
-    ageMin: number;
-    ageMax: number;
-    overallMin: number;
-    scoreMin: number;
-  };
-  searchTerm: string;
-  setPlayers: (players: Player[]) => void;
-  setSelectedPlayers: (ids: string[]) => void;
-  setFilters: (filters: Partial<PlayerStore['filters']>) => void;
-  setSearchTerm: (term: string) => void;
-  getFilteredPlayers: () => Player[];
-}
+import { Player, PlayerStore } from '@/types/store';
 
 export const usePlayerStore = create<PlayerStore>((set, get) => ({
   players: [],
+  hiddenPlayers: [],
   selectedPlayers: [],
   filters: {
     position: 'all',
@@ -52,6 +15,7 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
   searchTerm: '',
   
   setPlayers: (players) => set({ players }),
+  hidePlayer: (id) => set(state => ({ hiddenPlayers: [...state.hiddenPlayers, id] })),
   setSelectedPlayers: (ids) => set({ selectedPlayers: ids }),
   setFilters: (newFilters) => set(state => ({ 
     filters: { ...state.filters, ...newFilters } 
@@ -59,8 +23,10 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
   setSearchTerm: (term) => set({ searchTerm: term }),
   
   getFilteredPlayers: () => {
-    const { players, filters, searchTerm } = get();
+    const { players, hiddenPlayers, filters, searchTerm } = get();
     return players.filter(player => {
+      if (hiddenPlayers.includes(player.id)) return false;
+
       const matchesSearch = player.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                            player.club.toLowerCase().includes(searchTerm.toLowerCase());
       const matchesPosition = filters.position === 'all' || player.position === filters.position;

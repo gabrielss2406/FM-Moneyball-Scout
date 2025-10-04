@@ -1,13 +1,5 @@
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, ResponsiveContainer } from "recharts";
-
-interface PlayerRadarChartProps {
-  data: {
-    attribute: string;
-    value: number;
-    fill: string;
-  }[];
-  className?: string;
-}
+import { PlayerRadarChartProps } from "@/types/components/players";
 
 export function PlayerRadarChart({ data, className }: PlayerRadarChartProps) {
   return (
