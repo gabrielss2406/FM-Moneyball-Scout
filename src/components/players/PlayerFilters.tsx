@@ -19,9 +19,7 @@ export function PlayerFilters({ onFiltersChange }: PlayerFiltersProps) {
     moneyballScore: [0, 10]
   });
 
-  const positions = ["GK", "CB", "LB", "RB", "DM", "CM", "AM", "LW", "RW", "ST"];
-
-  const updateFilter = (key: string, value: any) => {
+  const updateFilter = (key: string, value) => {
     const newFilters = { ...filters, [key]: value };
     setFilters(newFilters);
     onFiltersChange(newFilters);
@@ -53,24 +51,8 @@ export function PlayerFilters({ onFiltersChange }: PlayerFiltersProps) {
           </Button>
         </div>
       </CardHeader>
-      
+
       <CardContent className="space-y-6">
-        {/* Position Filter */}
-        <div className="space-y-2">
-          <Label>Posição</Label>
-          <Select value={filters.position} onValueChange={(value) => updateFilter("position", value)}>
-            <SelectTrigger>
-              <SelectValue placeholder="Todas as posições" />
-            </SelectTrigger>
-            <SelectContent>
-              {positions.map((pos) => (
-                <SelectItem key={pos} value={pos}>
-                  {pos}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
 
         <Separator />
 
@@ -159,33 +141,24 @@ export function PlayerFilters({ onFiltersChange }: PlayerFiltersProps) {
         <Separator />
 
         {/* Active Filters */}
-        {(filters.position || 
+        {(filters.position ||
           filters.ageRange[0] !== 18 || filters.ageRange[1] !== 35 ||
           filters.overallRange[0] !== 60 || filters.overallRange[1] !== 100) && (
-          <div className="space-y-2">
-            <Label>Filtros Ativos</Label>
-            <div className="flex flex-wrap gap-2">
-              {filters.position && (
-                <Badge variant="secondary" className="gap-2">
-                  Posição: {filters.position}
-                  <X 
-                    className="h-3 w-3 cursor-pointer" 
-                    onClick={() => updateFilter("position", "")}
-                  />
-                </Badge>
-              )}
-              {(filters.ageRange[0] !== 18 || filters.ageRange[1] !== 35) && (
-                <Badge variant="secondary" className="gap-2">
-                  Idade: {filters.ageRange[0]}-{filters.ageRange[1]}
-                  <X 
-                    className="h-3 w-3 cursor-pointer" 
-                    onClick={() => updateFilter("ageRange", [18, 35])}
-                  />
-                </Badge>
-              )}
+            <div className="space-y-2">
+              <Label>Filtros Ativos</Label>
+              <div className="flex flex-wrap gap-2">
+                {(filters.ageRange[0] !== 18 || filters.ageRange[1] !== 35) && (
+                  <Badge variant="secondary" className="gap-2">
+                    Idade: {filters.ageRange[0]}-{filters.ageRange[1]}
+                    <X
+                      className="h-3 w-3 cursor-pointer"
+                      onClick={() => updateFilter("ageRange", [18, 35])}
+                    />
+                  </Badge>
+                )}
+              </div>
             </div>
-          </div>
-        )}
+          )}
       </CardContent>
     </Card>
   );

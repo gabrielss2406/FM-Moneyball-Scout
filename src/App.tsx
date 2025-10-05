@@ -8,6 +8,7 @@ import Players from "./pages/Players";
 import Analysis from "./pages/Analysis";
 import Upload from "./pages/Upload";
 import NotFound from "./pages/NotFound";
+import Login from "./pages/Login"; // Importar o componente Login
 
 const queryClient = new QueryClient();
 
@@ -22,7 +23,7 @@ const App = () => (
           <Route path="/players" element={<Players />} />
           <Route path="/analysis" element={<Analysis />} />
           <Route path="/upload" element={<Upload />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+          <Route path="/login" element={<Login />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>

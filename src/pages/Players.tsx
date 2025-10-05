@@ -31,7 +31,7 @@ const Players = () => {
         </div>
 
         {/* Quick Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        {/* <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <StatsCard
             title="Total de Jogadores"
             value="1,847"
@@ -63,7 +63,7 @@ const Players = () => {
             icon={Target}
             trend="neutral"
           />
-        </div>
+        </div> */}
 
         {/* Main Table */}
         <PlayersTable players={[]} />

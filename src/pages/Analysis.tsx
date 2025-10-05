@@ -43,7 +43,7 @@ const Analysis = () => {
           </div>
 
           <CollapsibleContent>
-            <PlayerFilters onFiltersChange={() => {}} />
+            <PlayerFilters onFiltersChange={() => { }} />
           </CollapsibleContent>
         </Collapsible>
 

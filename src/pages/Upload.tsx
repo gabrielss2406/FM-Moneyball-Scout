@@ -57,16 +57,24 @@ const Upload = () => {
                     <div className="flex items-center gap-4 mt-2 text-xs text-muted-foreground">
                       <div className="flex items-center gap-1">
                         <Calendar className="h-3 w-3" />
-                        {view.last_updated}
+                        {new Date(
+                          new Date(view.lastUpdated).getTime() - 3 * 60 * 60 * 1000
+                        ).toLocaleString("pt-BR", {
+                          day: "2-digit",
+                          month: "2-digit",
+                          year: "numeric",
+                          hour: "2-digit",
+                          minute: "2-digit",
+                        })}
                       </div>
                       <div className="flex items-center gap-1">
                         <Users className="h-3 w-3" />
-                        {view.players_count} jogadores
+                        {view.playersCount} jogadores
                       </div>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Badge 
+                    <Badge
                       variant={view.status === "ativo" ? "default" : "secondary"}
                       className="text-xs"
                     >
@@ -84,46 +92,6 @@ const Upload = () => {
             </CardContent>
           </Card>
         </div>
-
-        {/* Quick Actions */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Opções de Processamento de Dados</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <Button variant="outline" className="h-24 flex flex-col gap-2">
-                <Zap className="h-6 w-6" />
-                <div className="text-center">
-                  <div className="font-medium">Processamento Automático</div>
-                  <div className="text-xs text-muted-foreground">
-                    Processar todos os arquivos enviados
-                  </div>
-                </div>
-              </Button>
-              
-              <Button variant="outline" className="h-24 flex flex-col gap-2">
-                <Users className="h-6 w-6" />
-                <div className="text-center">
-                  <div className="font-medium">Unir Visões</div>
-                  <div className="text-xs text-muted-foreground">
-                    Combine múltiplos bancos de dados
-                  </div>
-                </div>
-              </Button>
-              
-              <Button variant="outline" className="h-24 flex flex-col gap-2">
-                <FileText className="h-6 w-6" />
-                <div className="text-center">
-                  <div className="font-medium">Exportar Relatório</div>
-                  <div className="text-xs text-muted-foreground">
-                    Gerar relatório de análise
-                  </div>
-                </div>
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
       </div>
     </AppLayout>
   );

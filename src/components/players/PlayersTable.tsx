@@ -27,7 +27,7 @@ export const mockPlayers: Player[] = [
     attributes: { pace: 80, shooting: 75, passing: 82, defending: 60, physical: 70, technical: 85, mental: 78 },
   },
   {
-    id: "2", 
+    id: "2",
     name: "João Santos",
     position: "RW",
     age: 20,
@@ -40,7 +40,7 @@ export const mockPlayers: Player[] = [
   },
   {
     id: "3",
-    name: "Pedro Costa", 
+    name: "Pedro Costa",
     position: "CB",
     age: 24,
     club: "Benfica",
@@ -53,14 +53,14 @@ export const mockPlayers: Player[] = [
 ];
 
 export function PlayersTable({ players }: PlayersTableProps) {
-  const { 
-    searchTerm, 
-    setSearchTerm, 
+  const {
+    searchTerm,
+    setSearchTerm,
     hidePlayer,
     getFilteredPlayers,
     setFilters,
   } = usePlayerStore();
-  
+
   const [showFilters, setShowFilters] = useState(false);
 
   const filteredPlayers = getFilteredPlayers();
@@ -93,8 +93,8 @@ export function PlayersTable({ players }: PlayersTableProps) {
                 </Badge>
               </CardTitle>
               <div className="flex items-center gap-2">
-                <Button 
-                  variant="outline" 
+                <Button
+                  variant="outline"
                   size="sm"
                   onClick={() => setShowFilters(!showFilters)}
                   className={showFilters ? "bg-primary text-primary-foreground" : ""}
@@ -112,7 +112,7 @@ export function PlayersTable({ players }: PlayersTableProps) {
                 </Button>
               </div>
             </div>
-            
+
             <div className="relative max-w-sm">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
