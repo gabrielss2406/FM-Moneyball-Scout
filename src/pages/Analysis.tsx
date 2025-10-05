@@ -23,10 +23,10 @@ const Analysis = () => {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-3xl font-bold text-foreground mb-2">
-              Player Analysis
+              Análise de Jogadores
             </h1>
             <p className="text-muted-foreground">
-              Deep dive into player data with advanced filters.
+              Mergulhe nos dados dos jogadores com filtros avançados.
             </p>
           </div>
         </div>
@@ -36,7 +36,7 @@ const Analysis = () => {
             <CollapsibleTrigger asChild>
               <Button variant="outline" size="sm">
                 <Filter className="h-4 w-4 mr-2" />
-                <span>{isFiltersOpen ? "Hide" : "Show"} Filters</span>
+                <span>{isFiltersOpen ? "Ocultar" : "Mostrar"} Filtros</span>
                 <ChevronsUpDown className="h-4 w-4 ml-2" />
               </Button>
             </CollapsibleTrigger>

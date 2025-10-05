@@ -45,11 +45,11 @@ export function PlayerFilters({ onFiltersChange }: PlayerFiltersProps) {
         <div className="flex items-center justify-between">
           <CardTitle className="flex items-center gap-2">
             <Filter className="h-5 w-5 text-primary" />
-            Filters
+            Filtros
           </CardTitle>
           <Button variant="ghost" size="sm" onClick={clearFilters}>
             <X className="h-4 w-4" />
-            Clear
+            Limpar
           </Button>
         </div>
       </CardHeader>
@@ -57,10 +57,10 @@ export function PlayerFilters({ onFiltersChange }: PlayerFiltersProps) {
       <CardContent className="space-y-6">
         {/* Position Filter */}
         <div className="space-y-2">
-          <Label>Position</Label>
+          <Label>Posição</Label>
           <Select value={filters.position} onValueChange={(value) => updateFilter("position", value)}>
             <SelectTrigger>
-              <SelectValue placeholder="All positions" />
+              <SelectValue placeholder="Todas as posições" />
             </SelectTrigger>
             <SelectContent>
               {positions.map((pos) => (
@@ -76,7 +76,7 @@ export function PlayerFilters({ onFiltersChange }: PlayerFiltersProps) {
 
         {/* Age Range */}
         <div className="space-y-3">
-          <Label>Age Range</Label>
+          <Label>Faixa Etária</Label>
           <div className="px-2">
             <Slider
               value={filters.ageRange}
@@ -87,8 +87,8 @@ export function PlayerFilters({ onFiltersChange }: PlayerFiltersProps) {
               className="w-full"
             />
             <div className="flex justify-between text-xs text-muted-foreground mt-1">
-              <span>{filters.ageRange[0]} years</span>
-              <span>{filters.ageRange[1]} years</span>
+              <span>{filters.ageRange[0]} anos</span>
+              <span>{filters.ageRange[1]} anos</span>
             </div>
           </div>
         </div>
@@ -97,7 +97,7 @@ export function PlayerFilters({ onFiltersChange }: PlayerFiltersProps) {
 
         {/* Overall Rating */}
         <div className="space-y-3">
-          <Label>Overall Rating</Label>
+          <Label>Nota Geral</Label>
           <div className="px-2">
             <Slider
               value={filters.overallRange}
@@ -118,7 +118,7 @@ export function PlayerFilters({ onFiltersChange }: PlayerFiltersProps) {
 
         {/* Potential Rating */}
         <div className="space-y-3">
-          <Label>Potential Rating</Label>
+          <Label>Nota Potencial</Label>
           <div className="px-2">
             <Slider
               value={filters.potentialRange}
@@ -139,7 +139,7 @@ export function PlayerFilters({ onFiltersChange }: PlayerFiltersProps) {
 
         {/* Moneyball Score */}
         <div className="space-y-3">
-          <Label>Moneyball Score</Label>
+          <Label>Pontuação Moneyball</Label>
           <div className="px-2">
             <Slider
               value={filters.moneyballScore}
@@ -163,11 +163,11 @@ export function PlayerFilters({ onFiltersChange }: PlayerFiltersProps) {
           filters.ageRange[0] !== 18 || filters.ageRange[1] !== 35 ||
           filters.overallRange[0] !== 60 || filters.overallRange[1] !== 100) && (
           <div className="space-y-2">
-            <Label>Active Filters</Label>
+            <Label>Filtros Ativos</Label>
             <div className="flex flex-wrap gap-2">
               {filters.position && (
                 <Badge variant="secondary" className="gap-2">
-                  Position: {filters.position}
+                  Posição: {filters.position}
                   <X 
                     className="h-3 w-3 cursor-pointer" 
                     onClick={() => updateFilter("position", "")}
@@ -176,7 +176,7 @@ export function PlayerFilters({ onFiltersChange }: PlayerFiltersProps) {
               )}
               {(filters.ageRange[0] !== 18 || filters.ageRange[1] !== 35) && (
                 <Badge variant="secondary" className="gap-2">
-                  Age: {filters.ageRange[0]}-{filters.ageRange[1]}
+                  Idade: {filters.ageRange[0]}-{filters.ageRange[1]}
                   <X 
                     className="h-3 w-3 cursor-pointer" 
                     onClick={() => updateFilter("ageRange", [18, 35])}

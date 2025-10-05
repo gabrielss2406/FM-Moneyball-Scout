@@ -11,9 +11,9 @@ const NotFound = () => {
           <div className="mx-auto w-16 h-16 bg-gradient-primary rounded-full flex items-center justify-center mb-4">
             <Search className="h-8 w-8 text-primary-foreground" />
           </div>
-          <CardTitle className="text-2xl">Page Not Found</CardTitle>
+          <CardTitle className="text-2xl">Página Não Encontrada</CardTitle>
           <p className="text-muted-foreground">
-            The page you're looking for doesn't exist or has been moved.
+            A página que você está procurando não existe ou foi movida.
           </p>
         </CardHeader>
         
@@ -21,14 +21,14 @@ const NotFound = () => {
           <Button asChild className="w-full">
             <Link to="/">
               <Home className="h-4 w-4 mr-2" />
-              Go to Dashboard
+              Ir para o Painel
             </Link>
           </Button>
           
           <Button variant="outline" asChild className="w-full">
             <Link to="/players">
               <ArrowLeft className="h-4 w-4 mr-2" />
-              Browse Players
+              Procurar Jogadores
             </Link>
           </Button>
         </CardContent>

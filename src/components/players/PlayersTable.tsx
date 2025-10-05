@@ -87,9 +87,9 @@ export function PlayersTable({ players }: PlayersTableProps) {
             <div className="flex items-center justify-between">
               <CardTitle className="flex items-center gap-2">
                 <Star className="h-5 w-5 text-primary" />
-                Player Analysis
+                Análise de Jogadores
                 <Badge variant="secondary" className="ml-2">
-                  {filteredPlayers.length} players
+                  {filteredPlayers.length} jogadores
                 </Badge>
               </CardTitle>
               <div className="flex items-center gap-2">
@@ -100,15 +100,15 @@ export function PlayersTable({ players }: PlayersTableProps) {
                   className={showFilters ? "bg-primary text-primary-foreground" : ""}
                 >
                   <Filter className="h-4 w-4 mr-2" />
-                  Filters
+                  Filtros
                 </Button>
                 <Button variant="outline" size="sm">
                   <Download className="h-4 w-4 mr-2" />
-                  Export
+                  Exportar
                 </Button>
                 <Button size="sm">
                   <Plus className="h-4 w-4 mr-2" />
-                  Add Player
+                  Adicionar Jogador
                 </Button>
               </div>
             </div>
@@ -116,7 +116,7 @@ export function PlayersTable({ players }: PlayersTableProps) {
             <div className="relative max-w-sm">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Search players..."
+                placeholder="Procurar jogadores..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-10"
@@ -128,15 +128,15 @@ export function PlayersTable({ players }: PlayersTableProps) {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Player</TableHead>
-                  <TableHead>Position</TableHead>
-                  <TableHead>Age</TableHead>
-                  <TableHead>Club</TableHead>
-                  <TableHead>Overall</TableHead>
-                  <TableHead>Potential</TableHead>
-                  <TableHead>Value</TableHead>
-                  <TableHead>Moneyball Score</TableHead>
-                  <TableHead>Actions</TableHead>
+                  <TableHead>Jogador</TableHead>
+                  <TableHead>Posição</TableHead>
+                  <TableHead>Idade</TableHead>
+                  <TableHead>Clube</TableHead>
+                  <TableHead>Geral</TableHead>
+                  <TableHead>Potencial</TableHead>
+                  <TableHead>Valor</TableHead>
+                  <TableHead>Pontuação Moneyball</TableHead>
+                  <TableHead>Ações</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -179,14 +179,14 @@ export function PlayersTable({ players }: PlayersTableProps) {
                         </AlertDialogTrigger>
                         <AlertDialogContent>
                           <AlertDialogHeader>
-                            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                            <AlertDialogTitle>Você tem certeza?</AlertDialogTitle>
                             <AlertDialogDescription>
-                              This action will hide the player from this list. You can restore hidden players from the settings.
+                              Esta ação irá ocultar o jogador desta lista. Você pode restaurar jogadores ocultos nas configurações.
                             </AlertDialogDescription>
                           </AlertDialogHeader>
                           <AlertDialogFooter>
-                            <AlertDialogCancel>Cancel</AlertDialogCancel>
-                            <AlertDialogAction onClick={() => hidePlayer(player.id)}>Hide Player</AlertDialogAction>
+                            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                            <AlertDialogAction onClick={() => hidePlayer(player.id)}>Ocultar Jogador</AlertDialogAction>
                           </AlertDialogFooter>
                         </AlertDialogContent>
                       </AlertDialog>

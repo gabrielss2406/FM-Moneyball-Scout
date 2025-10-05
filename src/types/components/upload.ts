@@ -4,4 +4,5 @@ export interface UploadFile {
   name: string;
   status: "waiting" | "uploading" | "processing" | "completed" | "error";
   progress: number;
+  position?: string;
 }

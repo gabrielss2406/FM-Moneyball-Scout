@@ -20,11 +20,11 @@ interface AppLayoutProps {
 }
 
 const navigation = [
-  { title: "Dashboard", url: "/", icon: BarChart3 },
-  { title: "Players", url: "/players", icon: Users },
-  { title: "Analysis", url: "/analysis", icon: Target },
-  { title: "Upload", url: "/upload", icon: Upload },
-  { title: "Settings", url: "/settings", icon: Settings },
+  { title: "Painel", url: "/", icon: BarChart3 },
+  { title: "Jogadores", url: "/players", icon: Users },
+  { title: "Análise", url: "/analysis", icon: Target },
+  { title: "Envio", url: "/upload", icon: Upload },
+  { title: "Configurações", url: "/settings", icon: Settings },
 ];
 
 function AppSidebar() {
@@ -44,7 +44,7 @@ function AppSidebar() {
 
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Navigation</SidebarGroupLabel>
+          <SidebarGroupLabel>Navegação</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {navigation.map((item) => (
@@ -90,7 +90,7 @@ export function AppLayout({ children }: AppLayoutProps) {
             
             <div className="flex items-center gap-4">
               <Button variant="outline" size="sm">
-                Export Data
+                Exportar dados
               </Button>
               <div className="w-8 h-8 rounded-full bg-gradient-primary" />
             </div>

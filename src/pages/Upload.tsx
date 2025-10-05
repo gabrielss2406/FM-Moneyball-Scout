@@ -8,24 +8,24 @@ import { FileText, Calendar, Users, Zap } from "lucide-react";
 const mockViews = [
   {
     id: "1",
-    name: "Premier League Midfielders",
+    name: "Meio-campistas da Premier League",
     lastUpdated: "2024-01-15",
     playersCount: 186,
-    status: "active"
+    status: "ativo"
   },
   {
     id: "2",
-    name: "Young Prospects U21",
+    name: "Jovens Promessas Sub-21",
     lastUpdated: "2024-01-14", 
     playersCount: 234,
-    status: "active"
+    status: "ativo"
   },
   {
     id: "3",
-    name: "Championship Strikers",
+    name: "Atacantes da Championship",
     lastUpdated: "2024-01-13",
     playersCount: 156,
-    status: "processing"
+    status: "processando"
   }
 ];
 
@@ -35,10 +35,10 @@ const Upload = () => {
       <div className="space-y-6">
         <div>
           <h1 className="text-3xl font-bold text-foreground mb-2">
-            Upload & Manage Data
+            Upload e Gestão de Dados
           </h1>
           <p className="text-muted-foreground">
-            Import Football Manager HTML exports and manage your player databases
+            Importe arquivos HTML do Football Manager e gerencie seus bancos de dados de jogadores
           </p>
         </div>
 
@@ -53,7 +53,7 @@ const Upload = () => {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <FileText className="h-5 w-5 text-primary" />
-                Existing Views
+                Visões Existentes
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -71,7 +71,7 @@ const Upload = () => {
                       </div>
                       <div className="flex items-center gap-1">
                         <Users className="h-3 w-3" />
-                        {view.playersCount} players
+                        {view.playersCount} jogadores
                       </div>
                     </div>
                   </div>
@@ -83,7 +83,7 @@ const Upload = () => {
                       {view.status}
                     </Badge>
                     <Button size="sm" variant="outline">
-                      Open
+                      Abrir
                     </Button>
                   </div>
                 </div>
@@ -95,16 +95,16 @@ const Upload = () => {
         {/* Quick Actions */}
         <Card>
           <CardHeader>
-            <CardTitle>Data Processing Options</CardTitle>
+            <CardTitle>Opções de Processamento de Dados</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <Button variant="outline" className="h-24 flex flex-col gap-2">
                 <Zap className="h-6 w-6" />
                 <div className="text-center">
-                  <div className="font-medium">Auto-Process</div>
+                  <div className="font-medium">Processamento Automático</div>
                   <div className="text-xs text-muted-foreground">
-                    Process all uploaded files
+                    Processar todos os arquivos enviados
                   </div>
                 </div>
               </Button>
@@ -112,9 +112,9 @@ const Upload = () => {
               <Button variant="outline" className="h-24 flex flex-col gap-2">
                 <Users className="h-6 w-6" />
                 <div className="text-center">
-                  <div className="font-medium">Merge Views</div>
+                  <div className="font-medium">Unir Visões</div>
                   <div className="text-xs text-muted-foreground">
-                    Combine multiple databases
+                    Combine múltiplos bancos de dados
                   </div>
                 </div>
               </Button>
@@ -122,9 +122,9 @@ const Upload = () => {
               <Button variant="outline" className="h-24 flex flex-col gap-2">
                 <FileText className="h-6 w-6" />
                 <div className="text-center">
-                  <div className="font-medium">Export Report</div>
+                  <div className="font-medium">Exportar Relatório</div>
                   <div className="text-xs text-muted-foreground">
-                    Generate analysis report
+                    Gerar relatório de análise
                   </div>
                 </div>
               </Button>

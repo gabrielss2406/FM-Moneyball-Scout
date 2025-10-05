@@ -11,23 +11,21 @@ const Players = () => {
       <div className="space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl font-bold text-foreground mb-2">
-              Player Management
-            </h1>
-            <p className="text-muted-foreground">
-              Analyze and scout players with advanced filtering and comparison tools
-            </p>
-          </div>
-          
+          <h1 className="text-3xl font-bold text-foreground mb-2">
+            Gerenciamento de Jogadores
+          </h1>
+          <p className="text-muted-foreground">
+            Analise e observe jogadores com filtros avançados e ferramentas de comparação
+          </p>
+
           <div className="flex items-center gap-2">
             <Button variant="outline">
               <Filter className="h-4 w-4 mr-2" />
-              Advanced Filters
+              Filtros Avançados
             </Button>
             <Button className="bg-gradient-primary">
               <Download className="h-4 w-4 mr-2" />
-              Export Selection
+              Exportar Seleção
             </Button>
           </div>
         </div>
@@ -35,79 +33,79 @@ const Players = () => {
         {/* Quick Stats */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           <StatsCard
-            title="Total Players"
+            title="Total de Jogadores"
             value="1,847"
-            subtitle="In database"
+            subtitle="No banco de dados"
             icon={Users}
             trend="up"
             trendValue="23"
           />
           <StatsCard
-            title="Top Rated"
+            title="Melhores Avaliados"
             value="156"
-            subtitle="Score > 8.0"
+            subtitle="Pontuação > 8.0"
             icon={Star}
             trend="up"
             trendValue="12"
           />
           <StatsCard
-            title="Young Talents"
+            title="Jovens Talentos"
             value="342"
-            subtitle="Under 23"
+            subtitle="Sub-23"
             icon={TrendingUp}
             trend="up"
             trendValue="8%"
           />
           <StatsCard
-            title="Targets"
+            title="Alvos"
             value="28"
-            subtitle="Shortlisted"
+            subtitle="Pré-selecionados"
             icon={Target}
             trend="neutral"
           />
         </div>
 
         {/* Main Table */}
-        <PlayersTable />
+        <PlayersTable players={[]} />
 
         {/* Additional Tools */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <Card>
             <CardHeader>
-              <CardTitle>Comparison Tools</CardTitle>
+              <CardTitle>Ferramentas de Comparação</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               <Button variant="outline" className="w-full justify-start">
                 <Users className="h-4 w-4 mr-2" />
-                Compare Selected Players
+                Comparar Jogadores Selecionados
               </Button>
               <Button variant="outline" className="w-full justify-start">
                 <Target className="h-4 w-4 mr-2" />
-                Similar Players Analysis
+                Análise de Jogadores Semelhantes
               </Button>
               <Button variant="outline" className="w-full justify-start">
                 <TrendingUp className="h-4 w-4 mr-2" />
-                Market Value Trends
+                Tendências de Valor de Mercado
               </Button>
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader>
-              <CardTitle>Quick Actions</CardTitle>
+              <CardTitle>Ações Rápidas</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               <Button variant="outline" className="w-full justify-start">
                 <Star className="h-4 w-4 mr-2" />
-                Add to Shortlist
+                Adicionar à pré-seleção
               </Button>
               <Button variant="outline" className="w-full justify-start">
                 <Download className="h-4 w-4 mr-2" />
-                Generate Scout Report
+                Gerar Relatório de Observação
               </Button>
               <Button variant="outline" className="w-full justify-start">
                 <Filter className="h-4 w-4 mr-2" />
-                Save Current Filter
+                Salvar Filtro Atual
               </Button>
             </CardContent>
           </Card>
