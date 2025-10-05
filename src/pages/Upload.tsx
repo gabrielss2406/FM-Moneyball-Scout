@@ -4,32 +4,14 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { FileText, Calendar, Users, Zap } from "lucide-react";
-
-const mockViews = [
-  {
-    id: "1",
-    name: "Meio-campistas da Premier League",
-    lastUpdated: "2024-01-15",
-    playersCount: 186,
-    status: "ativo"
-  },
-  {
-    id: "2",
-    name: "Jovens Promessas Sub-21",
-    lastUpdated: "2024-01-14", 
-    playersCount: 234,
-    status: "ativo"
-  },
-  {
-    id: "3",
-    name: "Atacantes da Championship",
-    lastUpdated: "2024-01-13",
-    playersCount: 156,
-    status: "processando"
-  }
-];
+import { useViews } from "@/hooks/useViews";
 
 const Upload = () => {
+  const { data: views, isLoading, isError, error } = useViews();
+
+  if (isError) {
+    console.error("Erro ao carregar visões:", error);
+  }
   return (
     <AppLayout>
       <div className="space-y-6">
@@ -57,7 +39,9 @@ const Upload = () => {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              {mockViews.map((view) => (
+              {isLoading && <p>Carregando visões...</p>}
+              {isError && <p className="text-destructive">Erro ao carregar visões.</p>}
+              {views?.map((view) => (
                 <div
                   key={view.id}
                   className="flex items-center justify-between p-4 border border-border rounded-lg hover:bg-muted/50 transition-colors"
@@ -77,7 +61,7 @@ const Upload = () => {
                   </div>
                   <div className="flex items-center gap-2">
                     <Badge 
-                      variant={view.status === "active" ? "default" : "secondary"}
+                      variant={view.status === "ativo" ? "default" : "secondary"}
                       className="text-xs"
                     >
                       {view.status}
@@ -88,6 +72,9 @@ const Upload = () => {
                   </div>
                 </div>
               ))}
+              {!isLoading && !isError && views?.length === 0 && (
+                <p className="text-muted-foreground">Nenhuma visão existente.</p>
+              )}
             </CardContent>
           </Card>
         </div>

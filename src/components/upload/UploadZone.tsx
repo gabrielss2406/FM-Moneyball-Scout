@@ -1,4 +1,4 @@
-import { Upload, FileText, CheckCircle, AlertCircle, Send } from "lucide-react";
+import { Upload, FileText, CheckCircle, AlertCircle, Send, X } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -14,16 +14,13 @@ import {
 } from "@/components/ui/select";
 
 const positions = [
-  { value: "goalkeeper", label: "Goleiro" },
-  { value: "centre-back", label: "Zagueiro" },
-  { value: "left-back", label: "Lateral Esquerdo" },
-  { value: "right-back", label: "Lateral Direito" },
-  { value: "defensive-midfielder", label: "Volante" },
-  { value: "centre-midfielder", label: "Meia Central" },
-  { value: "attacking-midfielder", label: "Meia Atacante" },
-  { value: "left-winger", label: "Ponta Esquerda" },
-  { value: "right-winger", label: "Ponta Direita" },
-  { value: "striker", label: "Atacante" },
+  { value: "goalkeepers", label: "Goleiros" },
+  { value: "center_backs", label: "Zagueiros" },
+  { value: "full_backs", label: "Lateris" },
+  { value: "defensive_midfielders", label: "Volantes" },
+  { value: "box_to_box", label: "Box-To-Box" },
+  { value: "midfielders", label: "Armadores" },
+  { value: "strikers", label: "Avançados" },
 ];
 
 export function UploadZone() {
@@ -38,6 +35,8 @@ export function UploadZone() {
     handleFileSelectChange,
     openFileDialog,
     handlePositionChange,
+    handleRetry,
+    handleRemoveFile,
   } = useUploadPlayerFile();
 
   const getStatusIcon = (status: UploadFile["status"]) => {
@@ -54,7 +53,7 @@ export function UploadZone() {
     }
   };
 
-  const getStatusText = (status: UploadFile["status"]) => {
+  const getStatusText = (status: UploadFile["status"], error?: string) => {
     switch (status) {
       case "waiting":
         return "Aguardando para enviar";
@@ -65,7 +64,7 @@ export function UploadZone() {
       case "completed":
         return "Pronto para análise";
       case "error":
-        return "Falha no envio";
+        return error || "Falha no envio";
     }
   };
 
@@ -100,7 +99,6 @@ export function UploadZone() {
             onChange={handleFileSelectChange}
             accept=".html,text/html"
             className="hidden"
-            multiple
           />
           <p className="text-xs text-muted-foreground mt-3">
             Suporta: Exportações HTML do Football Manager
@@ -119,7 +117,7 @@ export function UploadZone() {
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium truncate">{file.name}</p>
                     <p className="text-xs text-muted-foreground">
-                      {getStatusText(file.status)}
+                      {getStatusText(file.status, file.error)}
                     </p>
                   </div>
                   {file.status === "waiting" && (
@@ -147,16 +145,41 @@ export function UploadZone() {
                         onClick={() => handleUpload(file)}
                       >
                         <Send className="h-4 w-4 mr-2" />
-                        Enviar para a API
+                        Enviar
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => handleRemoveFile(file.id)}
+                      >
+                        <X className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  )}
+                  {file.status === "error" && (
+                    <div className="flex items-center gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => handleRetry(file.id)}
+                      >
+                        Tentar Novamente
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => handleRemoveFile(file.id)}
+                      >
+                        <X className="h-4 w-4" />
                       </Button>
                     </div>
                   )}
                   {(file.status === "uploading" ||
                     file.status === "completed") && (
-                    <div className="w-24">
-                      <Progress value={file.progress} className="h-2" />
-                    </div>
-                  )}
+                      <div className="w-24">
+                        <Progress value={file.progress} className="h-2" />
+                      </div>
+                    )}
                 </div>
               ))}
             </div>
