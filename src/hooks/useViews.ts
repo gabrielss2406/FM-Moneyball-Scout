@@ -1,5 +1,5 @@
-import { useQuery } from '@tanstack/react-query';
 import api from '@/lib/api';
+import { useQuery } from '@tanstack/react-query';
 
 interface View {
   id: string;
@@ -10,11 +10,23 @@ interface View {
 }
 
 export const useViews = () => {
-  return useQuery<View[]>({ 
+  return useQuery<View[]>({
     queryKey: ['views'],
     queryFn: async () => {
       const response = await api.get('/views');
-      return response.data;
+      const data = response.data;
+
+      if (!data.success || !Array.isArray(data.views)) {
+        throw new Error('Formato de resposta da API inválido');
+      }
+
+      return data.views.map((view) => ({
+        id: view._id,
+        name: view.filename,
+        lastUpdated: view.imported_at,
+        playersCount: view.total_players,
+        status: view.view_type,
+      }));
     },
   });
 };

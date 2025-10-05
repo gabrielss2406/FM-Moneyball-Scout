@@ -12,16 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-
-const positions = [
-  { value: "goalkeepers", label: "Goleiros" },
-  { value: "center_backs", label: "Zagueiros" },
-  { value: "full_backs", label: "Lateris" },
-  { value: "defensive_midfielders", label: "Volantes" },
-  { value: "box_to_box", label: "Box-To-Box" },
-  { value: "midfielders", label: "Armadores" },
-  { value: "strikers", label: "Avançados" },
-];
+import { POSITIONS } from "@/lib/constants";
 
 export function UploadZone() {
   const {
@@ -132,7 +123,7 @@ export function UploadZone() {
                           <SelectValue placeholder="Selecione a posição" />
                         </SelectTrigger>
                         <SelectContent>
-                          {positions.map((pos) => (
+                          {POSITIONS.map((pos) => (
                             <SelectItem key={pos.value} value={pos.value}>
                               {pos.label}
                             </SelectItem>
@@ -176,8 +167,15 @@ export function UploadZone() {
                   )}
                   {(file.status === "uploading" ||
                     file.status === "completed") && (
-                      <div className="w-24">
-                        <Progress value={file.progress} className="h-2" />
+                      <div className="flex items-center gap-2 w-[200px]">
+                        <Progress value={file.progress ?? (file.status === "completed" ? 100 : 0)} className="flex-1 h-2" />
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => handleRemoveFile(file.id)}
+                        >
+                          <X className="h-4 w-4" />
+                        </Button>
                       </div>
                     )}
                 </div>

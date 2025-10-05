@@ -5,9 +5,15 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { FileText, Calendar, Users, Zap } from "lucide-react";
 import { useViews } from "@/hooks/useViews";
+import { POSITIONS } from "@/lib/constants";
 
 const Upload = () => {
   const { data: views, isLoading, isError, error } = useViews();
+
+  const getPositionLabel = (value: string) => {
+    const position = POSITIONS.find(pos => pos.value === value);
+    return position ? position.label : value;
+  };
 
   if (isError) {
     console.error("Erro ao carregar visões:", error);
@@ -51,11 +57,11 @@ const Upload = () => {
                     <div className="flex items-center gap-4 mt-2 text-xs text-muted-foreground">
                       <div className="flex items-center gap-1">
                         <Calendar className="h-3 w-3" />
-                        {view.lastUpdated}
+                        {view.last_updated}
                       </div>
                       <div className="flex items-center gap-1">
                         <Users className="h-3 w-3" />
-                        {view.playersCount} jogadores
+                        {view.players_count} jogadores
                       </div>
                     </div>
                   </div>
@@ -64,7 +70,7 @@ const Upload = () => {
                       variant={view.status === "ativo" ? "default" : "secondary"}
                       className="text-xs"
                     >
-                      {view.status}
+                      {getPositionLabel(view.status)}
                     </Badge>
                     <Button size="sm" variant="outline">
                       Abrir
