@@ -8,4 +8,19 @@ const api = axios.create({
   },
 });
 
+api.interceptors.request.use((config) => {
+  try {
+    const token = localStorage.getItem('firebaseIdToken');
+    if (token) {
+      config.headers = {
+        ...(config.headers || {}),
+        Authorization: `Bearer ${token}`,
+      } as typeof config.headers;
+    }
+  } catch (e) {
+  }
+
+  return config;
+});
+
 export default api;
