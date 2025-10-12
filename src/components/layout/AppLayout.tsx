@@ -1,5 +1,7 @@
-import { NavLink } from "react-router-dom";
-import { BarChart3, Users, Upload, Settings, Target } from "lucide-react";
+import { NavLink, useNavigate } from "react-router-dom";
+import { BarChart3, Users, Upload, Settings, Target, LogOut } from "lucide-react";
+import { signOut } from "firebase/auth";
+import { auth } from "@/lib/firebase";
 import { 
   Sidebar, 
   SidebarContent, 
@@ -77,6 +79,17 @@ function AppSidebar() {
 }
 
 export function AppLayout({ children }: AppLayoutProps) {
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      localStorage.removeItem('firebase_id_token');
+      navigate('/login');
+    } catch (error) {
+      console.error('Erro ao fazer logout:', error);
+    }
+  };
   return (
     <SidebarProvider>
       <div className="min-h-screen flex w-full">
@@ -92,6 +105,12 @@ export function AppLayout({ children }: AppLayoutProps) {
               <Button variant="outline" size="sm">
                 Exportar dados
               </Button>
+
+              <Button variant="destructive" size="sm" onClick={handleLogout}>
+                <LogOut className="h-4 w-4 mr-2" />
+                Sair
+              </Button>
+
               <div className="w-8 h-8 rounded-full bg-gradient-primary" />
             </div>
           </header>

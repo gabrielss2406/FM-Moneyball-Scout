@@ -8,7 +8,8 @@ import Players from "./pages/Players";
 import Analysis from "./pages/Analysis";
 import Upload from "./pages/Upload";
 import NotFound from "./pages/NotFound";
-import Login from "./pages/Login"; // Importar o componente Login
+import Login from "./pages/Login";
+import AuthMiddleware from "./routes/AuthMiddleware";
 
 const queryClient = new QueryClient();
 
@@ -17,13 +18,20 @@ const App = () => (
     <TooltipProvider>
       <Toaster />
       <Sonner />
-      <BrowserRouter>
+      <BrowserRouter future={{ v7_relativeSplatPath: true }}>
         <Routes>
-          <Route path="/" element={<Index />} />
-          <Route path="/players" element={<Players />} />
-          <Route path="/analysis" element={<Analysis />} />
-          <Route path="/upload" element={<Upload />} />
+          {/* Rota pública */}
           <Route path="/login" element={<Login />} />
+
+          {/* Rotas protegidas */}
+          <Route element={<AuthMiddleware />}>
+            <Route path="/" element={<Index />} />
+            <Route path="/players" element={<Players />} />
+            <Route path="/analysis" element={<Analysis />} />
+            <Route path="/upload" element={<Upload />} />
+          </Route>
+
+          {/* Rota 404 */}
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>

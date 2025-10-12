@@ -11,8 +11,15 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { Checkbox } from '@/components/ui/checkbox';
+import { EyeIcon, EyeOffIcon } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { signInWithEmailAndPassword } from 'firebase/auth';
+import {
+  signInWithEmailAndPassword,
+  setPersistence,
+  browserSessionPersistence,
+  browserLocalPersistence
+} from 'firebase/auth';
 import { auth } from '@/lib/firebase';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -20,11 +27,13 @@ import { useNavigate } from 'react-router-dom';
 const formSchema = z.object({
   email: z.string().email({ message: 'E-mail inválido.' }),
   password: z.string().min(6, { message: 'A senha deve ter pelo menos 6 caracteres.' }),
+  remember: z.boolean().default(false),
 });
 
 export default function Login() {
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [showPassword, setShowPassword] = useState<boolean>(false);
   const navigate = useNavigate();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -32,20 +41,24 @@ export default function Login() {
     defaultValues: {
       email: '',
       password: '',
+      remember: false,
     },
-  });
+  })
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setError(null);
     setIsLoading(true);
     try {
-      const userCredential = await signInWithEmailAndPassword(auth, values.email, values.password);
-      const idToken = await userCredential.user.getIdToken();
-      localStorage.setItem('firebaseIdToken', idToken);
-
+      await setPersistence(auth, values.remember ? browserLocalPersistence : browserSessionPersistence);
+      await signInWithEmailAndPassword(auth, values.email, values.password);
       navigate('/');
     } catch (err) {
-      setError(err.message);
+      console.log(err.code)
+      if (err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found' || err.code === 'auth/invalid-credential') {
+        setError('E-mail ou senha inválidos.');
+      } else {
+        setError('Ocorreu um erro ao fazer login. Tente novamente mais tarde.');
+      }
     } finally {
       setIsLoading(false);
     }
@@ -80,9 +93,48 @@ export default function Login() {
                   <FormItem>
                     <FormLabel>Senha</FormLabel>
                     <FormControl>
-                      <Input type="password" placeholder="******" {...field} />
+                      <div className="relative">
+                        <Input
+                          type={showPassword ? "text" : "password"}
+                          placeholder="******"
+                          {...field}
+                        />
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                          onClick={() => setShowPassword((prev) => !prev)}
+                        >
+                          {showPassword ? (
+                            <EyeIcon className="h-4 w-4" aria-hidden="true" />
+                          ) : (
+                            <EyeOffIcon className="h-4 w-4" aria-hidden="true" />
+                          )}
+                          <span className="sr-only">Toggle password visibility</span>
+                        </Button>
+                      </div>
                     </FormControl>
                     <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="remember"
+                render={({ field }) => (
+                  <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                    <FormControl>
+                      <Checkbox
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </FormControl>
+                    <div className="space-y-1 leading-none">
+                      <FormLabel>
+                        Lembrar de mim
+                      </FormLabel>
+                    </div>
                   </FormItem>
                 )}
               />
