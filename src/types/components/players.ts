@@ -1,7 +1,7 @@
 import { Player } from "@/types/store";
 
 export interface PlayerFiltersProps {
-  onFiltersChange: (filters: any) => void;
+  onFiltersChange: (filters: unknown) => void;
 }
 
 export interface PlayerRadarChartProps {
@@ -13,6 +13,22 @@ export interface PlayerRadarChartProps {
   className?: string;
 }
 
-export interface PlayersTableProps {
-  players: Player[];
+export interface ColumnDef<TData> {
+  id: string;
+  header: string;
+  accessorKey: keyof TData | string;
+  cell?: (props: { row: TData; getValue: (key: keyof TData | string) => unknown }) => React.ReactNode;
+}
+
+export interface PlayersTableProps<TData> {
+  columns: ColumnDef<TData>[];
+  data: TData[];
+  columnVisibility: Record<string, boolean>;
+  setColumnVisibility: React.Dispatch<React.SetStateAction<Record<string, boolean>>>;
+  orderedColumns: ColumnDef<TData>[];
+  setOrderedColumns: React.Dispatch<React.SetStateAction<ColumnDef<TData>[]>>;
+  handleMoveColumn: (columnId: string, direction: "left" | "right") => void;
+  onResetColumns: () => void;
+  onSaveFormat: () => void;
+  onHidePlayer: (playerId: string) => void;
 }

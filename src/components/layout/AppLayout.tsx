@@ -2,15 +2,15 @@ import { NavLink, useNavigate } from "react-router-dom";
 import { BarChart3, Users, Upload, Settings, Target, LogOut } from "lucide-react";
 import { signOut } from "firebase/auth";
 import { auth } from "@/lib/firebase";
-import { 
-  Sidebar, 
-  SidebarContent, 
-  SidebarGroup, 
-  SidebarGroupContent, 
-  SidebarGroupLabel, 
-  SidebarMenu, 
-  SidebarMenuButton, 
-  SidebarMenuItem, 
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
   SidebarProvider,
   SidebarTrigger
 } from "@/components/ui/sidebar";
@@ -23,10 +23,10 @@ interface AppLayoutProps {
 
 const navigation = [
   { title: "Painel", url: "/", icon: BarChart3 },
-  { title: "Jogadores", url: "/players", icon: Users },
+  // { title: "Jogadores", url: "/players", icon: Users },
   { title: "Análise", url: "/analysis", icon: Target },
   { title: "Envio", url: "/upload", icon: Upload },
-  { title: "Configurações", url: "/settings", icon: Settings },
+  // { title: "Configurações", url: "/settings", icon: Settings },
 ];
 
 function AppSidebar() {
@@ -52,14 +52,14 @@ function AppSidebar() {
               {navigation.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton asChild>
-                    <NavLink 
-                      to={item.url} 
+                    <NavLink
+                      to={item.url}
                       end
-                      className={({ isActive }) => 
+                      className={({ isActive }) =>
                         cn(
                           "flex items-center gap-3 p-2 rounded-lg transition-colors w-full",
-                          isActive 
-                            ? "bg-primary text-primary-foreground" 
+                          isActive
+                            ? "bg-primary text-primary-foreground"
                             : "hover:bg-muted"
                         )
                       }
@@ -94,13 +94,13 @@ export function AppLayout({ children }: AppLayoutProps) {
     <SidebarProvider>
       <div className="min-h-screen flex w-full">
         <AppSidebar />
-        
+
         <div className="flex-1 flex flex-col">
           <header className="h-16 bg-card border-b border-border px-6 flex items-center">
             <SidebarTrigger className="mr-4" />
-            
+
             <div className="flex-1" />
-            
+
             <div className="flex items-center gap-4">
               <Button variant="outline" size="sm">
                 Exportar dados

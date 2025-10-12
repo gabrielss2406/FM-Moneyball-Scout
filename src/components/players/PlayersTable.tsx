@@ -1,114 +1,154 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Progress } from "@/components/ui/progress";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
-import { Search, Filter, Download, Star, Plus, EyeOff } from "lucide-react";
+import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
+import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Search, Filter, Download, Star, Plus, EyeOff, Maximize, Minimize, ArrowLeft, ArrowRight, RotateCcw, Save } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { PlayerFilters } from "@/components/players/PlayerFilters";
-import { usePlayerStore } from "@/store/usePlayerStore";
-import { Player } from "@/types/store";
-import { PlayersTableProps } from "@/types/components/players";
+import { PlayersTableProps, ColumnDef } from "@/types/components/players";
+import * as XLSX from 'xlsx';
+import { saveAs } from 'file-saver';
+import { useToast } from "@/components/ui/use-toast";
 
-export const mockPlayers: Player[] = [
-  {
-    id: "1",
-    name: "Bruno Silva",
-    position: "CM",
-    age: 22,
-    club: "Sporting CP",
-    overall: 78,
-    potential: 86,
-    value: "€15M",
-    moneyballScore: 8.4,
-    attributes: { pace: 80, shooting: 75, passing: 82, defending: 60, physical: 70, technical: 85, mental: 78 },
-  },
-  {
-    id: "2",
-    name: "João Santos",
-    position: "RW",
-    age: 20,
-    club: "FC Porto",
-    overall: 74,
-    potential: 89,
-    value: "€12M",
-    moneyballScore: 9.1,
-    attributes: { pace: 92, shooting: 80, passing: 70, defending: 40, physical: 65, technical: 88, mental: 75 },
-  },
-  {
-    id: "3",
-    name: "Pedro Costa",
-    position: "CB",
-    age: 24,
-    club: "Benfica",
-    overall: 80,
-    potential: 83,
-    value: "€18M",
-    moneyballScore: 7.2,
-    attributes: { pace: 70, shooting: 50, passing: 65, defending: 85, physical: 88, technical: 70, mental: 80 },
-  },
-];
+export function PlayersTable<TData extends Record<string, unknown>>({
+  columns,
+  data,
+  columnVisibility,
+  setColumnVisibility,
+  orderedColumns,
+  setOrderedColumns,
+  handleMoveColumn,
+  onResetColumns,
+  onSaveFormat,
+}: PlayersTableProps<TData>) {
+  const [searchTerm, setSearchTerm] = useState("");
+  const [isFullScreen, setIsFullScreen] = useState(false);
+  const { toast } = useToast();
 
-export function PlayersTable({ players }: PlayersTableProps) {
-  const {
-    searchTerm,
-    setSearchTerm,
-    hidePlayer,
-    getFilteredPlayers,
-    setFilters,
-  } = usePlayerStore();
+  const filteredData = data.filter(item =>
+    Object.values(item).some(value =>
+      String(value).toLowerCase().includes(searchTerm.toLowerCase())
+    )
+  );
 
-  const [showFilters, setShowFilters] = useState(false);
+  const visibleColumns = orderedColumns.filter(column => columnVisibility[column.id]);
 
-  const filteredPlayers = getFilteredPlayers();
+  const handleExportToXLSX = () => {
+    const headers = visibleColumns.map(col => col.header);
+    const dataToExport = filteredData.map(row =>
+      visibleColumns.map(col => {
+        const value = col.cell ? col.cell({ row, getValue: (key) => row[key] }) : String(row[col.accessorKey]);
+        return value;
+      })
+    );
 
-  const getScoreColor = (score: number) => {
-    if (score >= 8.5) return "text-success";
-    if (score >= 7.0) return "text-warning";
-    return "text-muted-foreground";
+    const ws = XLSX.utils.aoa_to_sheet([headers, ...dataToExport]);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Jogadores");
+    const wbout = XLSX.write(wb, { bookType: "xlsx", type: "array" });
+    saveAs(new Blob([wbout], { type: "application/octet-stream" }), "jogadores.xlsx");
+  };
+
+  const handleResetClick = () => {
+    onResetColumns();
+    toast({
+      title: "Formato Resetado",
+      description: "A ordem e visibilidade das colunas foram resetadas.",
+    });
+  };
+
+  const handleSaveClick = () => {
+    onSaveFormat();
+    toast({
+      title: "Formato Salvo",
+      description: "A ordem e visibilidade das colunas foram salvas.",
+    });
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-      {/* Filters Sidebar */}
-      {showFilters && (
-        <div className="lg:col-span-1">
-          <PlayerFilters onFiltersChange={setFilters} />
-        </div>
-      )}
-
+    <div className={cn("grid grid-cols-1 lg:grid-cols-4 gap-6", isFullScreen && "fixed inset-0 z-50 bg-background p-4 lg:grid-cols-1")}>
       {/* Main Content */}
-      <div className={cn("lg:col-span-3", !showFilters && "lg:col-span-4")}>
-        <Card>
+      <div className={cn("lg:col-span-3", "lg:col-span-4", isFullScreen && "lg:col-span-1 w-full h-full")}>
+        <Card className={cn(isFullScreen && "h-full")}>
           <CardHeader>
             <div className="flex items-center justify-between">
               <CardTitle className="flex items-center gap-2">
                 <Star className="h-5 w-5 text-primary" />
                 Análise de Jogadores
                 <Badge variant="secondary" className="ml-2">
-                  {filteredPlayers.length} jogadores
+                  {filteredData.length} jogadores
                 </Badge>
               </CardTitle>
               <div className="flex items-center gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setShowFilters(!showFilters)}
-                  className={showFilters ? "bg-primary text-primary-foreground" : ""}
-                >
-                  <Filter className="h-4 w-4 mr-2" />
-                  Filtros
+                <Button variant="outline" size="sm" onClick={handleResetClick}>
+                  <RotateCcw className="h-4 w-4 mr-2" />
+                  Resetar
                 </Button>
-                <Button variant="outline" size="sm">
+                <Button variant="outline" size="sm" onClick={handleSaveClick}>
+                  <Save className="h-4 w-4 mr-2" />
+                  Salvar Formato
+                </Button>
+                <Button variant="outline" size="sm" onClick={handleExportToXLSX}>
                   <Download className="h-4 w-4 mr-2" />
                   Exportar
                 </Button>
-                <Button size="sm">
-                  <Plus className="h-4 w-4 mr-2" />
-                  Adicionar Jogador
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="outline" size="sm" className="ml-auto">
+                      Colunas
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuLabel>Alternar Colunas</DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    {orderedColumns.map((column) => {
+                      return (
+                        <DropdownMenuCheckboxItem
+                          key={column.id}
+                          className="capitalize flex items-center justify-between"
+                          checked={columnVisibility[column.id]}
+                          onCheckedChange={(value) =>
+                            setColumnVisibility((prev) => ({
+                              ...prev,
+                              [column.id]: value,
+                            }))
+                          }
+                        >
+                          {column.header}
+                          <div className="flex items-center gap-1">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleMoveColumn(column.id, "left");
+                              }}
+                              disabled={orderedColumns.findIndex(col => col.id === column.id) === 0}
+                            >
+                              <ArrowLeft className="h-3 w-3" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleMoveColumn(column.id, "right");
+                              }}
+                              disabled={orderedColumns.findIndex(col => col.id === column.id) === orderedColumns.length - 1}
+                            >
+                              <ArrowRight className="h-3 w-3" />
+                            </Button>
+                          </div>
+                        </DropdownMenuCheckboxItem>
+                      );
+                    })}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+                <Button variant="outline" size="sm" onClick={() => setIsFullScreen(!isFullScreen)}>
+                  {isFullScreen ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />}
                 </Button>
               </div>
             </div>
@@ -125,76 +165,80 @@ export function PlayersTable({ players }: PlayersTableProps) {
           </CardHeader>
 
           <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Jogador</TableHead>
-                  <TableHead>Posição</TableHead>
-                  <TableHead>Idade</TableHead>
-                  <TableHead>Clube</TableHead>
-                  <TableHead>Geral</TableHead>
-                  <TableHead>Potencial</TableHead>
-                  <TableHead>Valor</TableHead>
-                  <TableHead>Pontuação Moneyball</TableHead>
-                  <TableHead>Ações</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredPlayers.map((player) => (
-                  <TableRow key={player.id} className="cursor-pointer">
-                    <TableCell>
-                      <div className="font-medium">{player.name}</div>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant="secondary" className="text-xs">
-                        {player.position}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-muted-foreground">{player.age}</TableCell>
-                    <TableCell className="text-muted-foreground">{player.club}</TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-2">
-                        <Progress value={player.overall} className="w-12 h-2" />
-                        <span className="text-sm font-medium">{player.overall}</span>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-2">
-                        <Progress value={player.potential} className="w-12 h-2" />
-                        <span className="text-sm font-medium">{player.potential}</span>
-                      </div>
-                    </TableCell>
-                    <TableCell className="font-medium">{player.value}</TableCell>
-                    <TableCell>
-                      <span className={cn("text-lg font-bold", getScoreColor(player.moneyballScore))}>
-                        {player.moneyballScore}
-                      </span>
-                    </TableCell>
-                    <TableCell>
-                      <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                          <Button variant="ghost" size="icon">
-                            <EyeOff className="h-4 w-4" />
-                          </Button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent>
-                          <AlertDialogHeader>
-                            <AlertDialogTitle>Você tem certeza?</AlertDialogTitle>
-                            <AlertDialogDescription>
-                              Esta ação irá ocultar o jogador desta lista. Você pode restaurar jogadores ocultos nas configurações.
-                            </AlertDialogDescription>
-                          </AlertDialogHeader>
-                          <AlertDialogFooter>
-                            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                            <AlertDialogAction onClick={() => hidePlayer(player.id)}>Ocultar Jogador</AlertDialogAction>
-                          </AlertDialogFooter>
-                        </AlertDialogContent>
-                      </AlertDialog>
-                    </TableCell>
+            <ScrollArea className="h-[calc(100vh-200px)] w-full rounded-md border">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    {visibleColumns.map((column) => (
+                      <TableHead key={column.id}>
+                        <div className="flex items-center space-x-2">
+                          <span>{column.header}</span>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="icon" className="h-6 w-6">
+                                <Filter className="h-3 w-3" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuLabel>Opções da Coluna</DropdownMenuLabel>
+                              <DropdownMenuSeparator />
+                              <DropdownMenuCheckboxItem
+                                checked={columnVisibility[column.id]}
+                                onCheckedChange={(value) =>
+                                  setColumnVisibility((prev) => ({
+                                    ...prev,
+                                    [column.id]: value,
+                                  }))
+                                }
+                              >
+                                Ocultar
+                              </DropdownMenuCheckboxItem>
+                              <DropdownMenuSeparator />
+                              <div className="flex items-center justify-between px-2 py-1.5 text-sm">
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleMoveColumn(column.id, "left");
+                                  }}
+                                  disabled={orderedColumns.findIndex(col => col.id === column.id) === 0}
+                                >
+                                  <ArrowLeft className="h-3 w-3" />
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleMoveColumn(column.id, "right");
+                                  }}
+                                  disabled={orderedColumns.findIndex(col => col.id === column.id) === orderedColumns.length - 1}
+                                >
+                                  <ArrowRight className="h-3 w-3" />
+                                </Button>
+                              </div>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </div>
+                      </TableHead>
+                    ))}
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHeader>
+                <TableBody>
+                  {filteredData.map((row, rowIndex) => (
+                    <TableRow key={rowIndex} className="cursor-pointer">
+                      {visibleColumns.map((column) => (
+                        <TableCell key={column.id}>
+                          {column.cell ? column.cell({ row, getValue: (key) => row[key] }) : String(row[column.accessorKey])}
+                        </TableCell>
+                      ))}
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+              <ScrollBar orientation="horizontal" />
+            </ScrollArea>
           </CardContent>
         </Card>
       </div>

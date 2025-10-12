@@ -26,7 +26,7 @@ const App = () => (
           {/* Rotas protegidas */}
           <Route element={<AuthMiddleware />}>
             <Route path="/" element={<Index />} />
-            <Route path="/players" element={<Players />} />
+            {/* <Route path="/players" element={<Players />} /> */}
             <Route path="/analysis" element={<Analysis />} />
             <Route path="/upload" element={<Upload />} />
           </Route>

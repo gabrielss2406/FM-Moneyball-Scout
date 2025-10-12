@@ -3,19 +3,87 @@ import { AppLayout } from "@/components/layout/AppLayout";
 import { PlayerFilters } from "@/components/players/PlayerFilters";
 import { PlayersTable } from "@/components/players/PlayersTable";
 import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Filter, ChevronsUpDown } from "lucide-react";
-import { usePlayerStore } from "@/store/usePlayerStore";
-import { mockPlayers } from "@/components/players/PlayersTable";
+import { useViews } from "@/hooks/useViews";
+import { useViewDetails } from "@/hooks/useViewDetails";
+import { ColumnDef } from "@/types/components/players";
+import { ColumnSettings } from "@/components/players/ColumnSettings";
 
 const Analysis = () => {
   const [isFiltersOpen, setIsFiltersOpen] = useState(false);
-  const { players, setPlayers } = usePlayerStore();
+  const { data: views, isLoading, isError, error } = useViews();
+  const [selectedViewId, setSelectedViewId] = useState<string | undefined>(undefined);
+  const { data: viewDetails, isLoading: isLoadingViewDetails, isError: isErrorViewDetails, error: errorViewDetails } = useViewDetails(selectedViewId || "");
+  const [showTable, setShowTable] = useState(false);
+  const [columnVisibility, setColumnVisibility] = useState<Record<string, boolean>>({});
+  const [orderedColumns, setOrderedColumns] = useState<ColumnDef<any>[]>([]);
+  const [hiddenPlayerIds, setHiddenPlayerIds] = useState<Set<string>>(new Set());
+
+  const handleMoveColumn = (columnId: string, direction: "left" | "right") => {
+    setOrderedColumns(prevColumns => {
+      const newColumns = [...prevColumns];
+      const index = newColumns.findIndex(col => col.id === columnId);
+      if (index === -1) return prevColumns;
+
+      if (direction === "left" && index > 0) {
+        [newColumns[index - 1], newColumns[index]] = [newColumns[index], newColumns[index - 1]];
+      } else if (direction === "right" && index < newColumns.length - 1) {
+        [newColumns[index + 1], newColumns[index]] = [newColumns[index], newColumns[index + 1]];
+      }
+      return newColumns;
+    });
+  };
+
+  const onHidePlayer = (playerId: string) => {
+    setHiddenPlayerIds(prev => new Set(prev.add(playerId)));
+  };
 
   useEffect(() => {
-    // TODO: Remove this when API is connected
-    setPlayers(mockPlayers);
-  }, [setPlayers]);
+    if (!selectedViewId) return;
+
+    const savedColumnVisibility = localStorage.getItem(`columnVisibility_${selectedViewId}`);
+    if (savedColumnVisibility) {
+      setColumnVisibility(JSON.parse(savedColumnVisibility));
+    } else if (viewDetails && viewDetails.view.player_data) {
+      const generatedColumns = generateColumns(viewDetails.view.player_data);
+      setColumnVisibility(
+        generatedColumns.reduce((acc, column) => ({ ...acc, [column.id]: true }), {})
+      );
+    }
+
+    const savedOrderedColumns = localStorage.getItem(`orderedColumns_${selectedViewId}`);
+    if (savedOrderedColumns) {
+      setOrderedColumns(JSON.parse(savedOrderedColumns));
+    } else if (viewDetails && viewDetails.view.player_data) {
+      setOrderedColumns(generateColumns(viewDetails.view.player_data));
+    }
+  }, [selectedViewId, viewDetails]);
+
+  const resetColumns = () => {
+    if (viewDetails && viewDetails.view.player_data) {
+      const generatedColumns = generateColumns(viewDetails.view.player_data);
+      setOrderedColumns(generatedColumns);
+      setColumnVisibility(
+        generatedColumns.reduce((acc, column) => ({ ...acc, [column.id]: true }), {})
+      );
+    }
+  };
+
+  const handleSaveFormat = () => {
+    if (selectedViewId) {
+      localStorage.setItem(`columnVisibility_${selectedViewId}`, JSON.stringify(columnVisibility));
+      localStorage.setItem(`orderedColumns_${selectedViewId}`, JSON.stringify(orderedColumns));
+    }
+  };
+
+  const handleViewSelection = () => {
+    if (viewDetails) {
+      generateColumns(viewDetails.view.player_data || []);
+      setShowTable(true);
+    }
+  };
 
   return (
     <AppLayout>
@@ -28,6 +96,25 @@ const Analysis = () => {
             <p className="text-muted-foreground">
               Mergulhe nos dados dos jogadores com filtros avançados.
             </p>
+          </div>
+          <div className="flex items-center gap-2">
+            {isLoading && <p>Carregando views...</p>}
+            {isError && <p className="text-red-500">Erro ao carregar views: {error?.message}</p>}
+            <Select onValueChange={setSelectedViewId} value={selectedViewId} disabled={isLoading || isError}>
+              <SelectTrigger className="w-[180px]">
+                <SelectValue placeholder="Selecionar View" />
+              </SelectTrigger>
+              <SelectContent>
+                {views?.map((view) => (
+                  <SelectItem key={view.id} value={view.id}>
+                    {view.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Button onClick={handleViewSelection} disabled={!selectedViewId || isLoading || isError || isLoadingViewDetails || isErrorViewDetails}>
+              OK
+            </Button>
           </div>
         </div>
 
@@ -47,10 +134,40 @@ const Analysis = () => {
           </CollapsibleContent>
         </Collapsible>
 
-        <PlayersTable players={players} />
+        {showTable && viewDetails && (
+          <div className="mt-6">
+            <h2 className="text-2xl font-bold mb-4">Tabela de Jogadores:</h2>
+            <PlayersTable
+              columns={generateColumns(viewDetails.view.player_data || [])}
+              data={viewDetails.view.player_data.filter((player: any) => !hiddenPlayerIds.has(player.id)) || []}
+              columnVisibility={columnVisibility}
+              setColumnVisibility={setColumnVisibility}
+              orderedColumns={orderedColumns}
+              setOrderedColumns={setOrderedColumns}
+              handleMoveColumn={handleMoveColumn}
+              onResetColumns={resetColumns}
+              onSaveFormat={handleSaveFormat}
+              onHidePlayer={onHidePlayer}
+            />
+          </div>
+        )}
       </div>
     </AppLayout>
   );
+};
+
+// Helper function to generate columns dynamically
+const generateColumns = (data: Record<string, unknown>[]) => {
+  if (!data || data.length === 0) return [];
+
+  const firstItem = data[0];
+  const columns: ColumnDef<Record<string, unknown>>[] = Object.keys(firstItem).map((key) => ({
+    id: key,
+    header: key.charAt(0).toUpperCase() + key.slice(1), // Capitalize first letter
+    accessorKey: key,
+  }));
+
+  return columns;
 };
 
 export default Analysis;
