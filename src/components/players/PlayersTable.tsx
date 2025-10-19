@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -6,14 +6,32 @@ import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Search, Filter, Download, Star, Plus, EyeOff, Maximize, Minimize, ArrowLeft, ArrowRight, RotateCcw, Save } from "lucide-react";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { Search, Filter, Download, Star, Plus, EyeOff, Maximize, Minimize, ArrowLeft, ArrowRight, RotateCcw, Save, ArrowUp, ArrowDown, ChevronsUpDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PlayersTableProps, ColumnDef } from "@/types/components/players";
 import * as XLSX from 'xlsx';
 import { saveAs } from 'file-saver';
 import { useToast } from "@/components/ui/use-toast";
 
-export function PlayersTable<TData extends Record<string, unknown>>({
+// Helper function to get color based on value
+const getColorForValue = (value: number, min: number, max: number): React.CSSProperties => {
+  if (value === null || isNaN(value)) return {};
+
+  if (max === min) {
+    return {};
+  }
+
+  const normalized = (value - min) / (max - min);
+  const hue = normalized * 120;
+
+  return {
+    color: `hsl(${hue}, 100%, 40%)`,
+  };
+};
+
+
+export function PlayersTable<TData extends Record<string, unknown> & { id: string }>({ 
   columns,
   data,
   columnVisibility,
@@ -23,9 +41,14 @@ export function PlayersTable<TData extends Record<string, unknown>>({
   handleMoveColumn,
   onResetColumns,
   onSaveFormat,
+  onHidePlayer,
+  requestSort,
+  sortConfig,
 }: PlayersTableProps<TData>) {
   const [searchTerm, setSearchTerm] = useState("");
   const [isFullScreen, setIsFullScreen] = useState(false);
+  const [isResetDialogOpen, setIsResetDialogOpen] = useState(false);
+  const [isSaveDialogOpen, setIsSaveDialogOpen] = useState(false);
   const { toast } = useToast();
 
   const filteredData = data.filter(item =>
@@ -36,11 +59,32 @@ export function PlayersTable<TData extends Record<string, unknown>>({
 
   const visibleColumns = orderedColumns.filter(column => columnVisibility[column.id]);
 
+  const columnStats = useMemo(() => {
+    const stats: Record<string, { min: number; max: number; avg: number }> = {};
+    
+    columns.forEach(col => {
+      if (col.isNumeric) {
+        const values = data
+          .map(row => row[col.accessorKey as string])
+          .filter(value => typeof value === 'number' && !isNaN(value)) as number[];
+        
+        if (values.length > 0) {
+          const min = Math.min(...values);
+          const max = Math.max(...values);
+          const avg = values.reduce((acc, val) => acc + val, 0) / values.length;
+          stats[col.id] = { min, max, avg };
+        }
+      }
+    });
+
+    return stats;
+  }, [data, columns]);
+
   const handleExportToXLSX = () => {
     const headers = visibleColumns.map(col => col.header);
     const dataToExport = filteredData.map(row =>
       visibleColumns.map(col => {
-        const value = col.cell ? col.cell({ row, getValue: (key) => row[key] }) : String(row[col.accessorKey]);
+        const value = col.cell ? col.cell({ row, getValue: (key) => row[key] }) : row[col.accessorKey] == null ? '' : String(row[col.accessorKey]);
         return value;
       })
     );
@@ -70,7 +114,6 @@ export function PlayersTable<TData extends Record<string, unknown>>({
 
   return (
     <div className={cn("grid grid-cols-1 lg:grid-cols-4 gap-6", isFullScreen && "fixed inset-0 z-50 bg-background p-4 lg:grid-cols-1")}>
-      {/* Main Content */}
       <div className={cn("lg:col-span-3", "lg:col-span-4", isFullScreen && "lg:col-span-1 w-full h-full")}>
         <Card className={cn(isFullScreen && "h-full")}>
           <CardHeader>
@@ -83,14 +126,48 @@ export function PlayersTable<TData extends Record<string, unknown>>({
                 </Badge>
               </CardTitle>
               <div className="flex items-center gap-2">
-                <Button variant="outline" size="sm" onClick={handleResetClick}>
-                  <RotateCcw className="h-4 w-4 mr-2" />
-                  Resetar
-                </Button>
-                <Button variant="outline" size="sm" onClick={handleSaveClick}>
-                  <Save className="h-4 w-4 mr-2" />
-                  Salvar Formato
-                </Button>
+                <AlertDialog open={isResetDialogOpen} onOpenChange={setIsResetDialogOpen}>
+                  <AlertDialogTrigger asChild>
+                    <Button variant="outline" size="sm">
+                      <RotateCcw className="h-4 w-4 mr-2" />
+                      Resetar
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Você tem certeza?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        Isso irá resetar a ordem e a visibilidade das colunas para o padrão.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                      <AlertDialogAction onClick={handleResetClick}>Confirmar</AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+
+                <AlertDialog open={isSaveDialogOpen} onOpenChange={setIsSaveDialogOpen}>
+                  <AlertDialogTrigger asChild>
+                    <Button variant="outline" size="sm">
+                      <Save className="h-4 w-4 mr-2" />
+                      Salvar Formato
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Salvar Formato?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        Isso irá salvar a ordem e visibilidade atual das colunas para esta view.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                      <AlertDialogAction onClick={handleSaveClick}>Salvar</AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+
                 <Button variant="outline" size="sm" onClick={handleExportToXLSX}>
                   <Download className="h-4 w-4 mr-2" />
                   Exportar
@@ -169,13 +246,27 @@ export function PlayersTable<TData extends Record<string, unknown>>({
               <Table>
                 <TableHeader>
                   <TableRow>
+                    <TableHead>Ações</TableHead>
                     {visibleColumns.map((column) => (
-                      <TableHead key={column.id}>
+                      <TableHead 
+                        key={column.id}
+                        onClick={() => requestSort(column.accessorKey as string)}
+                        className="cursor-pointer"
+                      >
                         <div className="flex items-center space-x-2">
                           <span>{column.header}</span>
+                          {sortConfig && sortConfig.key === column.accessorKey ? (
+                            sortConfig.direction === 'ascending' ? (
+                              <ArrowUp className="h-4 w-4" />
+                            ) : (
+                              <ArrowDown className="h-4 w-4" />
+                            )
+                          ) : (
+                            <ChevronsUpDown className="h-4 w-4 text-muted-foreground" />
+                          )}
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="icon" className="h-6 w-6">
+                              <Button variant="ghost" size="icon" className="h-6 w-6" onClick={(e) => e.stopPropagation()}>
                                 <Filter className="h-3 w-3" />
                               </Button>
                             </DropdownMenuTrigger>
@@ -226,13 +317,30 @@ export function PlayersTable<TData extends Record<string, unknown>>({
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {filteredData.map((row, rowIndex) => (
-                    <TableRow key={rowIndex} className="cursor-pointer">
-                      {visibleColumns.map((column) => (
-                        <TableCell key={column.id}>
-                          {column.cell ? column.cell({ row, getValue: (key) => row[key] }) : String(row[column.accessorKey])}
-                        </TableCell>
-                      ))}
+                  {filteredData.map((row) => (
+                    <TableRow key={row.id} className="cursor-pointer">
+                      <TableCell>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => onHidePlayer(row.id)}
+                        >
+                          <EyeOff className="h-4 w-4" />
+                        </Button>
+                      </TableCell>
+                      {visibleColumns.map((column) => {
+                        const cellValue = row[column.accessorKey as string];
+                        const stats = columnStats[column.id];
+                        const cellStyle = column.isNumeric && typeof cellValue === 'number' && stats
+                          ? getColorForValue(cellValue, stats.min, stats.max)
+                          : {};
+
+                        return (
+                          <TableCell key={column.id} style={cellStyle}>
+                            {column.cell ? column.cell({ row, getValue: (key) => row[key] }) : cellValue == null ? '' : String(cellValue)}
+                          </TableCell>
+                        );
+                      })}
                     </TableRow>
                   ))}
                 </TableBody>

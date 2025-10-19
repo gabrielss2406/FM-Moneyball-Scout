@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PlayerFilters } from "@/components/players/PlayerFilters";
 import { PlayersTable } from "@/components/players/PlayersTable";
@@ -9,7 +9,6 @@ import { Filter, ChevronsUpDown } from "lucide-react";
 import { useViews } from "@/hooks/useViews";
 import { useViewDetails } from "@/hooks/useViewDetails";
 import { ColumnDef } from "@/types/components/players";
-import { ColumnSettings } from "@/components/players/ColumnSettings";
 
 const Analysis = () => {
   const [isFiltersOpen, setIsFiltersOpen] = useState(false);
@@ -20,6 +19,77 @@ const Analysis = () => {
   const [columnVisibility, setColumnVisibility] = useState<Record<string, boolean>>({});
   const [orderedColumns, setOrderedColumns] = useState<ColumnDef<any>[]>([]);
   const [hiddenPlayerIds, setHiddenPlayerIds] = useState<Set<string>>(new Set());
+  const [sortConfig, setSortConfig] = useState<{ key: string; direction: 'ascending' | 'descending' } | null>(null);
+
+  // Memoize player data with added unique IDs
+  const playersWithId = useMemo(() => {
+    if (!viewDetails || !viewDetails.view.player_data) {
+      return [];
+    }
+    return viewDetails.view.player_data.map((player: any, index: number) => ({
+      ...player,
+      id: String(index),
+    }));
+  }, [viewDetails]);
+
+  // Memoize sorted players
+  const sortedPlayers = useMemo(() => {
+    const sortableItems = [...playersWithId];
+    if (sortConfig !== null) {
+      sortableItems.sort((a, b) => {
+        if (a[sortConfig.key] < b[sortConfig.key]) {
+          return sortConfig.direction === 'ascending' ? -1 : 1;
+        }
+        if (a[sortConfig.key] > b[sortConfig.key]) {
+          return sortConfig.direction === 'ascending' ? 1 : -1;
+        }
+        return 0;
+      });
+    }
+    return sortableItems;
+  }, [playersWithId, sortConfig]);
+
+  // Helper function to generate columns dynamically
+  const generateColumns = (data: Record<string, unknown>[]) => {
+    if (!data || data.length === 0) return [];
+
+    const firstItem = data[0];
+    const columns: ColumnDef<Record<string, unknown>>[] = Object.keys(firstItem).map((key) => {
+      const isNumeric = typeof firstItem[key] === 'number';
+      return {
+        id: key,
+        header: key.charAt(0).toUpperCase() + key.slice(1),
+        accessorKey: key,
+        isNumeric,
+      };
+    });
+
+    return columns;
+  };
+
+  const columns = useMemo(() => {
+    return generateColumns(playersWithId || []);
+  }, [playersWithId]);
+
+  useEffect(() => {
+    if (!selectedViewId) return;
+
+    const savedColumnVisibility = localStorage.getItem(`columnVisibility_${selectedViewId}`);
+    if (savedColumnVisibility) {
+      setColumnVisibility(JSON.parse(savedColumnVisibility));
+    } else {
+      setColumnVisibility(
+        columns.reduce((acc, column) => ({ ...acc, [column.id]: true }), {})
+      );
+    }
+
+    const savedOrderedColumns = localStorage.getItem(`orderedColumns_${selectedViewId}`);
+    if (savedOrderedColumns) {
+      setOrderedColumns(JSON.parse(savedOrderedColumns));
+    } else {
+      setOrderedColumns(columns);
+    }
+  }, [selectedViewId, columns]);
 
   const handleMoveColumn = (columnId: string, direction: "left" | "right") => {
     setOrderedColumns(prevColumns => {
@@ -37,38 +107,20 @@ const Analysis = () => {
   };
 
   const onHidePlayer = (playerId: string) => {
-    setHiddenPlayerIds(prev => new Set(prev.add(playerId)));
+    setHiddenPlayerIds(prev => {
+      const newSet = new Set(prev);
+      newSet.add(playerId);
+      return newSet;
+    });
   };
 
-  useEffect(() => {
-    if (!selectedViewId) return;
-
-    const savedColumnVisibility = localStorage.getItem(`columnVisibility_${selectedViewId}`);
-    if (savedColumnVisibility) {
-      setColumnVisibility(JSON.parse(savedColumnVisibility));
-    } else if (viewDetails && viewDetails.view.player_data) {
-      const generatedColumns = generateColumns(viewDetails.view.player_data);
-      setColumnVisibility(
-        generatedColumns.reduce((acc, column) => ({ ...acc, [column.id]: true }), {})
-      );
-    }
-
-    const savedOrderedColumns = localStorage.getItem(`orderedColumns_${selectedViewId}`);
-    if (savedOrderedColumns) {
-      setOrderedColumns(JSON.parse(savedOrderedColumns));
-    } else if (viewDetails && viewDetails.view.player_data) {
-      setOrderedColumns(generateColumns(viewDetails.view.player_data));
-    }
-  }, [selectedViewId, viewDetails]);
-
   const resetColumns = () => {
-    if (viewDetails && viewDetails.view.player_data) {
-      const generatedColumns = generateColumns(viewDetails.view.player_data);
-      setOrderedColumns(generatedColumns);
-      setColumnVisibility(
-        generatedColumns.reduce((acc, column) => ({ ...acc, [column.id]: true }), {})
-      );
-    }
+    setOrderedColumns(columns);
+    setColumnVisibility(
+      columns.reduce((acc, column) => ({ ...acc, [column.id]: true }), {})
+    );
+    setHiddenPlayerIds(new Set());
+    setSortConfig(null);
   };
 
   const handleSaveFormat = () => {
@@ -80,9 +132,16 @@ const Analysis = () => {
 
   const handleViewSelection = () => {
     if (viewDetails) {
-      generateColumns(viewDetails.view.player_data || []);
       setShowTable(true);
     }
+  };
+
+  const requestSort = (key: string) => {
+    let direction: 'ascending' | 'descending' = 'ascending';
+    if (sortConfig && sortConfig.key === key && sortConfig.direction === 'ascending') {
+      direction = 'descending';
+    }
+    setSortConfig({ key, direction });
   };
 
   return (
@@ -138,8 +197,8 @@ const Analysis = () => {
           <div className="mt-6">
             <h2 className="text-2xl font-bold mb-4">Tabela de Jogadores:</h2>
             <PlayersTable
-              columns={generateColumns(viewDetails.view.player_data || [])}
-              data={viewDetails.view.player_data.filter((player: any) => !hiddenPlayerIds.has(player.id)) || []}
+              columns={columns}
+              data={sortedPlayers.filter((player) => !hiddenPlayerIds.has(player.id))}
               columnVisibility={columnVisibility}
               setColumnVisibility={setColumnVisibility}
               orderedColumns={orderedColumns}
@@ -148,26 +207,14 @@ const Analysis = () => {
               onResetColumns={resetColumns}
               onSaveFormat={handleSaveFormat}
               onHidePlayer={onHidePlayer}
+              requestSort={requestSort}
+              sortConfig={sortConfig}
             />
           </div>
         )}
       </div>
     </AppLayout>
   );
-};
-
-// Helper function to generate columns dynamically
-const generateColumns = (data: Record<string, unknown>[]) => {
-  if (!data || data.length === 0) return [];
-
-  const firstItem = data[0];
-  const columns: ColumnDef<Record<string, unknown>>[] = Object.keys(firstItem).map((key) => ({
-    id: key,
-    header: key.charAt(0).toUpperCase() + key.slice(1), // Capitalize first letter
-    accessorKey: key,
-  }));
-
-  return columns;
 };
 
 export default Analysis;

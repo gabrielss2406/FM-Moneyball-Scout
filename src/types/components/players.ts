@@ -17,6 +17,7 @@ export interface ColumnDef<TData> {
   id: string;
   header: string;
   accessorKey: keyof TData | string;
+  isNumeric?: boolean;
   cell?: (props: { row: TData; getValue: (key: keyof TData | string) => unknown }) => React.ReactNode;
 }
 
@@ -31,4 +32,6 @@ export interface PlayersTableProps<TData> {
   onResetColumns: () => void;
   onSaveFormat: () => void;
   onHidePlayer: (playerId: string) => void;
+  requestSort: (key: string) => void;
+  sortConfig: { key: string; direction: 'ascending' | 'descending' } | null;
 }
