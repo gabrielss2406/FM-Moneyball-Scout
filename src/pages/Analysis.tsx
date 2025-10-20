@@ -201,13 +201,15 @@ const Analysis = () => {
           </div>
         </div>
 
-        <div className="flex justify-end">
-          <Button variant="outline" size="sm" onClick={() => setIsFiltersOpen(!isFiltersOpen)}>
-            <Filter className="h-4 w-4 mr-2" />
-            <span>{isFiltersOpen ? "Ocultar" : "Mostrar"} Filtros</span>
-            <ChevronsUpDown className="h-4 w-4 ml-2" />
-          </Button>
-        </div>
+        {playersWithId.length > 0 && (
+          <div className="flex justify-end">
+            <Button variant="outline" size="sm" onClick={() => setIsFiltersOpen(!isFiltersOpen)}>
+              <Filter className="h-4 w-4 mr-2" />
+              <span>{isFiltersOpen ? "Ocultar" : "Mostrar"} Filtros</span>
+              <ChevronsUpDown className="h-4 w-4 ml-2" />
+            </Button>
+          </div>
+        )}
 
         <div className={cn("grid gap-6", isFiltersOpen ? "grid-cols-4" : "grid-cols-1")}>
           <div className={cn("col-span-3", !isFiltersOpen && "col-span-1")}>
