@@ -10,8 +10,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Search, Filter, Download, Star, Plus, EyeOff, Maximize, Minimize, ArrowLeft, ArrowRight, RotateCcw, Save, ArrowUp, ArrowDown, ChevronsUpDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PlayersTableProps, ColumnDef } from "@/types/components/players";
-import * as XLSX from 'xlsx';
-import { saveAs } from 'file-saver';
+import ExcelJS from 'exceljs';
 import { useToast } from "@/components/ui/use-toast";
 
 // Helper function to get color based on value
@@ -80,20 +79,45 @@ export function PlayersTable<TData extends Record<string, unknown> & { id: strin
     return stats;
   }, [data, columns]);
 
-  const handleExportToXLSX = () => {
-    const headers = visibleColumns.map(col => col.header);
-    const dataToExport = filteredData.map(row =>
-      visibleColumns.map(col => {
-        const value = col.cell ? col.cell({ row, getValue: (key) => row[key] }) : row[col.accessorKey] == null ? '' : String(row[col.accessorKey]);
-        return value;
-      })
-    );
+  const handleExportToXLSX = async () => {
+    const workbook = new ExcelJS.Workbook();
+    const worksheet = workbook.addWorksheet('Jogadores');
 
-    const ws = XLSX.utils.aoa_to_sheet([headers, ...dataToExport]);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, "Jogadores");
-    const wbout = XLSX.write(wb, { bookType: "xlsx", type: "array" });
-    saveAs(new Blob([wbout], { type: "application/octet-stream" }), "jogadores.xlsx");
+    const headers = visibleColumns.map(col => col.header);
+    worksheet.addRow(headers);
+
+    worksheet.getRow(1).font = { bold: true };
+    worksheet.getRow(1).fill = {
+      type: 'pattern',
+      pattern: 'solid',
+      fgColor: { argb: 'FFE0E0E0' }
+    };
+
+    filteredData.forEach(row => {
+      const rowData = visibleColumns.map(col => {
+        const value = col.cell 
+          ? col.cell({ row, getValue: (key) => row[key] }) 
+          : row[col.accessorKey] == null ? '' : String(row[col.accessorKey]);
+        return value;
+      });
+      worksheet.addRow(rowData);
+    });
+
+    worksheet.columns.forEach(column => {
+      column.width = 15;
+    });
+
+    const buffer = await workbook.xlsx.writeBuffer();
+    const blob = new Blob([buffer], { 
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' 
+    });
+    
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'jogadores.xlsx';
+    link.click();
+    window.URL.revokeObjectURL(url);
   };
 
   const handleResetClick = () => {

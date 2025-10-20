@@ -102,9 +102,6 @@ export function AppLayout({ children }: AppLayoutProps) {
             <div className="flex-1" />
 
             <div className="flex items-center gap-4">
-              <Button variant="outline" size="sm">
-                Exportar dados
-              </Button>
 
               <Button variant="destructive" size="sm" onClick={handleLogout}>
                 <LogOut className="h-4 w-4 mr-2" />
