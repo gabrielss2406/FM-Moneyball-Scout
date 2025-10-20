@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/sidebar";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import logo from "@/assets/logo.png";
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -34,8 +35,12 @@ function AppSidebar() {
     <Sidebar>
       <div className="flex h-16 items-center px-4 border-b border-border">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 bg-gradient-primary rounded-lg flex items-center justify-center">
-            <Target className="h-5 w-5 text-primary-foreground" />
+          <div className="w-8 h-8 bg-gradient-primary rounded-lg flex items-center justify-center overflow-hidden">
+            <img
+              src={logo}
+              alt="FM Scout Logo"
+              className="object-contain"
+            />
           </div>
           <div>
             <h1 className="text-lg font-bold text-foreground">FM Scout</h1>
