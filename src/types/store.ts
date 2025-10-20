@@ -8,6 +8,11 @@ export interface Player {
   potential: number;
   value: string;
   moneyballScore: number;
+  wage?: number;
+  games_avg?: number | { total: number; substitute: number };
+  contract_until?: string;
+  rating?: number;
+  height?: number;
   attributes: {
     pace: number;
     shooting: number;
@@ -24,17 +29,40 @@ export interface PlayerStore {
   hiddenPlayers: string[];
   selectedPlayers: string[];
   filters: {
-    position: string;
-    ageMin: number;
-    ageMax: number;
-    overallMin: number;
-    scoreMin: number;
+    min_age: number;
+    max_age: number;
+    min_salary: number;
+    max_salary: number;
+    min_games_avg: number;
+    max_games_avg: number;
+    contract_end_before?: string;
+    contract_end_after?: string;
+    min_avg_rating: number;
+    max_avg_rating: number;
+    min_height: number;
+    max_height: number;
+  };
+  appliedFilters: {
+    min_age: number;
+    max_age: number;
+    min_salary: number;
+    max_salary: number;
+    min_games_avg: number;
+    max_games_avg: number;
+    contract_end_before?: string;
+    contract_end_after?: string;
+    min_avg_rating: number;
+    max_avg_rating: number;
+    min_height: number;
+    max_height: number;
   };
   searchTerm: string;
+  filtersInitialized: boolean;
   setPlayers: (players: Player[]) => void;
   hidePlayer: (id: string) => void;
   setSelectedPlayers: (ids: string[]) => void;
   setFilters: (filters: Partial<PlayerStore['filters']>) => void;
   setSearchTerm: (term: string) => void;
-  getFilteredPlayers: () => Player[];
+  setFiltersInitialized: (initialized: boolean) => void;
+  applyFilters: () => void;
 }

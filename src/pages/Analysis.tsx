@@ -9,9 +9,10 @@ import { Filter, ChevronsUpDown } from "lucide-react";
 import { useViews } from "@/hooks/useViews";
 import { useViewDetails } from "@/hooks/useViewDetails";
 import { ColumnDef } from "@/types/components/players";
+import { usePlayerStore } from "@/store/playerStore";
+import { cn } from "@/lib/utils";
 
 const Analysis = () => {
-  const [isFiltersOpen, setIsFiltersOpen] = useState(false);
   const { data: views, isLoading, isError, error } = useViews();
   const [selectedViewId, setSelectedViewId] = useState<string | undefined>(undefined);
   const { data: viewDetails, isLoading: isLoadingViewDetails, isError: isErrorViewDetails, error: errorViewDetails } = useViewDetails(selectedViewId || "");
@@ -20,6 +21,9 @@ const Analysis = () => {
   const [orderedColumns, setOrderedColumns] = useState<ColumnDef<any>[]>([]);
   const [hiddenPlayerIds, setHiddenPlayerIds] = useState<Set<string>>(new Set());
   const [sortConfig, setSortConfig] = useState<{ key: string; direction: 'ascending' | 'descending' } | null>(null);
+  const [isFiltersOpen, setIsFiltersOpen] = useState(false);
+
+  const { appliedFilters } = usePlayerStore();
 
   // Memoize player data with added unique IDs
   const playersWithId = useMemo(() => {
@@ -32,9 +36,29 @@ const Analysis = () => {
     }));
   }, [viewDetails]);
 
+  const filteredPlayers = useMemo(() => {
+    return playersWithId.filter(player => {
+      const { min_age, max_age, min_salary, max_salary, min_games_avg, max_games_avg, contract_end_before, contract_end_after, min_avg_rating, max_avg_rating, min_height, max_height } = appliedFilters;
+
+      if (player.age < min_age || player.age > max_age) return false;
+      if (player.wage < min_salary || player.wage > max_salary) return false;
+      
+      const games_avg = typeof player.games_avg === 'object' ? player.games_avg.total : player.games_avg;
+      if (games_avg < min_games_avg || games_avg > max_games_avg) return false;
+
+      if (player.rating < min_avg_rating || player.rating > max_avg_rating) return false;
+      if (player.height < min_height || player.height > max_height) return false;
+
+      if (contract_end_after && new Date(player.contract_until) < new Date(contract_end_after)) return false;
+      if (contract_end_before && new Date(player.contract_until) > new Date(contract_end_before)) return false;
+
+      return true;
+    });
+  }, [playersWithId, appliedFilters]);
+
   // Memoize sorted players
   const sortedPlayers = useMemo(() => {
-    const sortableItems = [...playersWithId];
+    const sortableItems = [...filteredPlayers];
     if (sortConfig !== null) {
       sortableItems.sort((a, b) => {
         if (a[sortConfig.key] < b[sortConfig.key]) {
@@ -47,7 +71,7 @@ const Analysis = () => {
       });
     }
     return sortableItems;
-  }, [playersWithId, sortConfig]);
+  }, [filteredPlayers, sortConfig]);
 
   // Helper function to generate columns dynamically
   const generateColumns = (data: Record<string, unknown>[]) => {
@@ -177,41 +201,42 @@ const Analysis = () => {
           </div>
         </div>
 
-        <Collapsible open={isFiltersOpen} onOpenChange={setIsFiltersOpen}>
-          <div className="flex items-center justify-end mb-4">
-            <CollapsibleTrigger asChild>
-              <Button variant="outline" size="sm">
-                <Filter className="h-4 w-4 mr-2" />
-                <span>{isFiltersOpen ? "Ocultar" : "Mostrar"} Filtros</span>
-                <ChevronsUpDown className="h-4 w-4 ml-2" />
-              </Button>
-            </CollapsibleTrigger>
-          </div>
+        <div className="flex justify-end">
+          <Button variant="outline" size="sm" onClick={() => setIsFiltersOpen(!isFiltersOpen)}>
+            <Filter className="h-4 w-4 mr-2" />
+            <span>{isFiltersOpen ? "Ocultar" : "Mostrar"} Filtros</span>
+            <ChevronsUpDown className="h-4 w-4 ml-2" />
+          </Button>
+        </div>
 
-          <CollapsibleContent>
-            <PlayerFilters onFiltersChange={() => { }} />
-          </CollapsibleContent>
-        </Collapsible>
-
-        {showTable && viewDetails && (
-          <div className="mt-6">
-            <h2 className="text-2xl font-bold mb-4">Tabela de Jogadores:</h2>
-            <PlayersTable
-              columns={columns}
-              data={sortedPlayers.filter((player) => !hiddenPlayerIds.has(player.id))}
-              columnVisibility={columnVisibility}
-              setColumnVisibility={setColumnVisibility}
-              orderedColumns={orderedColumns}
-              setOrderedColumns={setOrderedColumns}
-              handleMoveColumn={handleMoveColumn}
-              onResetColumns={resetColumns}
-              onSaveFormat={handleSaveFormat}
-              onHidePlayer={onHidePlayer}
-              requestSort={requestSort}
-              sortConfig={sortConfig}
-            />
+        <div className={cn("grid gap-6", isFiltersOpen ? "grid-cols-4" : "grid-cols-1")}>
+          <div className={cn("col-span-3", !isFiltersOpen && "col-span-1")}>
+            {showTable && viewDetails && (
+              <div>
+                <h2 className="text-2xl font-bold mb-4">Tabela de Jogadores:</h2>
+                <PlayersTable
+                  columns={columns}
+                  data={sortedPlayers.filter((player) => !hiddenPlayerIds.has(player.id))}
+                  columnVisibility={columnVisibility}
+                  setColumnVisibility={setColumnVisibility}
+                  orderedColumns={orderedColumns}
+                  setOrderedColumns={setOrderedColumns}
+                  handleMoveColumn={handleMoveColumn}
+                  onResetColumns={resetColumns}
+                  onSaveFormat={handleSaveFormat}
+                  onHidePlayer={onHidePlayer}
+                  requestSort={requestSort}
+                  sortConfig={sortConfig}
+                />
+              </div>
+            )}
           </div>
-        )}
+          <Collapsible open={isFiltersOpen} onOpenChange={setIsFiltersOpen} className="col-span-1">
+            <CollapsibleContent>
+              <PlayerFilters />
+            </CollapsibleContent>
+          </Collapsible>
+        </div>
       </div>
     </AppLayout>
   );

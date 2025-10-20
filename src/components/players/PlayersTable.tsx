@@ -359,6 +359,13 @@ export function PlayersTable<TData extends Record<string, unknown> & { id: strin
                           ? getColorForValue(cellValue, stats.min, stats.max)
                           : {};
 
+                        if (column.header === 'Games') {
+                          const games_avg = row.games as any;
+                          if (typeof games_avg === 'object' && games_avg !== null) {
+                            return <TableCell key={column.id} style={cellStyle}>{`${games_avg.total} (${games_avg.substitute})`}</TableCell>;
+                          }
+                        }
+
                         return (
                           <TableCell key={column.id} style={cellStyle}>
                             {column.cell ? column.cell({ row, getValue: (key) => row[key] }) : cellValue == null ? '' : String(cellValue)}
