@@ -5,13 +5,14 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
-import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
-import { Search, Filter, Download, Star, Plus, EyeOff, Maximize, Minimize, ArrowLeft, ArrowRight, RotateCcw, Save, ArrowUp, ArrowDown, ChevronsUpDown } from "lucide-react";
+import { Search, Filter, Download, Star, Plus, EyeOff, Maximize, Minimize, ArrowLeft, ArrowRight, RotateCcw, Save, ArrowUp, ArrowDown, ChevronsUpDown, Eye } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PlayersTableProps, ColumnDef } from "@/types/components/players";
 import ExcelJS from 'exceljs';
 import { useToast } from "@/components/ui/use-toast";
+import * as React from "react";
 
 // Helper function to get color based on value
 const getColorForValue = (value: number, min: number, max: number): React.CSSProperties => {
@@ -30,7 +31,7 @@ const getColorForValue = (value: number, min: number, max: number): React.CSSPro
 };
 
 
-export function PlayersTable<TData extends Record<string, unknown> & { id: string }>({ 
+export function PlayersTable<TData extends Record<string, unknown> & { id: string }>({
   columns,
   data,
   columnVisibility,
@@ -45,9 +46,11 @@ export function PlayersTable<TData extends Record<string, unknown> & { id: strin
   sortConfig,
 }: PlayersTableProps<TData>) {
   const [searchTerm, setSearchTerm] = useState("");
+  const [columnSearchTerm, setColumnSearchTerm] = useState("");
   const [isFullScreen, setIsFullScreen] = useState(false);
   const [isResetDialogOpen, setIsResetDialogOpen] = useState(false);
   const [isSaveDialogOpen, setIsSaveDialogOpen] = useState(false);
+  const [editingPosition, setEditingPosition] = useState<{[key: string]: string}>({});
   const { toast } = useToast();
 
   const filteredData = data.filter(item =>
@@ -108,8 +111,8 @@ export function PlayersTable<TData extends Record<string, unknown> & { id: strin
     });
 
     const buffer = await workbook.xlsx.writeBuffer();
-    const blob = new Blob([buffer], { 
-      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' 
+    const blob = new Blob([buffer], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
     });
     
     const url = window.URL.createObjectURL(blob);
@@ -135,6 +138,148 @@ export function PlayersTable<TData extends Record<string, unknown> & { id: strin
       description: "A ordem e visibilidade das colunas foram salvas.",
     });
   };
+
+  const filteredColumns = orderedColumns.filter(column =>
+    column.header.toLowerCase().includes(columnSearchTerm.toLowerCase())
+  );
+
+  const handleOrderChange = (columnId: string, newPosition: number) => {
+    // Validar e ajustar a posição
+    const position = Math.max(1, Math.min(newPosition, orderedColumns.length));
+    const targetIndex = position - 1;
+    
+    const currentIndex = orderedColumns.findIndex(col => col.id === columnId);
+    
+    if (currentIndex === targetIndex) return;
+
+    // Criar nova ordem movendo a coluna para a posição desejada
+    const newOrder = [...orderedColumns];
+    const [removed] = newOrder.splice(currentIndex, 1);
+    newOrder.splice(targetIndex, 0, removed);
+    
+    setOrderedColumns(newOrder);
+  };
+
+  // Componente de menu de colunas reutilizável
+  const ColumnMenuContent = () => (
+    <>
+      <DropdownMenuLabel>Alternar Colunas</DropdownMenuLabel>
+      <DropdownMenuSeparator />
+      <div className="px-2 py-1">
+        <Input
+          placeholder="Buscar colunas..."
+          value={columnSearchTerm}
+          onChange={(e) => setColumnSearchTerm(e.target.value)}
+          className="h-8"
+        />
+      </div>
+      <DropdownMenuSeparator />
+      <ScrollArea className="h-[250px]">
+        {filteredColumns.map((column) => {
+          const isVisible = columnVisibility[column.id];
+          const currentIndex = orderedColumns.findIndex((col) => col.id === column.id);
+          const currentPosition = currentIndex + 1;
+
+          const [tempValue, setTempValue] = React.useState<number | string>(currentPosition);
+
+          React.useEffect(() => {
+            setTempValue(currentPosition);
+          }, [currentPosition]);
+
+          // 👇 função única pra aplicar reordenação
+          const applyReorder = () => {
+            const newPosition = parseInt(tempValue as string);
+            if (!isNaN(newPosition) && newPosition !== currentPosition) {
+              handleOrderChange(column.id, newPosition);
+            } else {
+              setTempValue(currentPosition);
+            }
+          };
+
+          return (
+            <div
+              key={column.id}
+              className="capitalize flex items-center justify-between gap-3 pr-2 px-2 py-1 hover:bg-accent rounded-md transition-colors"
+            >
+              <div className="flex items-center gap-2 flex-1 min-w-0">
+                <input
+                  type="number"
+                  min="1"
+                  max={orderedColumns.length}
+                  value={tempValue}
+                  onChange={(e) => {
+                    const value = e.target.value === "" ? "" : parseInt(e.target.value);
+                    if (value === "" || (!isNaN(value) && value >= 1 && value <= orderedColumns.length)) {
+                      setTempValue(value);
+                    }
+                  }}
+                  onBlur={applyReorder}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      applyReorder();
+                    }
+                    e.stopPropagation();
+                  }}
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onFocus={(e) => e.stopPropagation()}
+                  onClick={(e) => e.stopPropagation()}
+                  className="w-12 h-7 px-2 text-sm font-medium border rounded-md text-center bg-background hover:bg-accent focus:outline-none focus:ring-2 focus:ring-primary transition-colors [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                />
+
+                <span className={`truncate ${!isVisible ? 'opacity-50' : ''}`}>
+                  {column.header}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-1 flex-shrink-0">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-6 w-6"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setColumnVisibility((prev) => ({
+                      ...prev,
+                      [column.id]: !isVisible,
+                    }));
+                  }}
+                >
+                  {isVisible ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
+                </Button>
+
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-6 w-6"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleMoveColumn(column.id, "left");
+                  }}
+                  disabled={currentIndex === 0}
+                >
+                  <ArrowLeft className="h-3 w-3" />
+                </Button>
+
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-6 w-6"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleMoveColumn(column.id, "right");
+                  }}
+                  disabled={currentIndex === orderedColumns.length - 1}
+                >
+                  <ArrowRight className="h-3 w-3" />
+                </Button>
+              </div>
+            </div>
+          );
+        })}
+      </ScrollArea>
+    </>
+  );
 
   return (
     <div className={cn("grid grid-cols-1 lg:grid-cols-4 gap-6", isFullScreen && "fixed inset-0 z-50 bg-background p-4 lg:grid-cols-1")}>
@@ -202,50 +347,8 @@ export function PlayersTable<TData extends Record<string, unknown> & { id: strin
                       Colunas
                     </Button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">
-                    <DropdownMenuLabel>Alternar Colunas</DropdownMenuLabel>
-                    <DropdownMenuSeparator />
-                    {orderedColumns.map((column) => {
-                      return (
-                        <DropdownMenuCheckboxItem
-                          key={column.id}
-                          className="capitalize flex items-center justify-between"
-                          checked={columnVisibility[column.id]}
-                          onCheckedChange={(value) =>
-                            setColumnVisibility((prev) => ({
-                              ...prev,
-                              [column.id]: value,
-                            }))
-                          }
-                        >
-                          {column.header}
-                          <div className="flex items-center gap-1">
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleMoveColumn(column.id, "left");
-                              }}
-                              disabled={orderedColumns.findIndex(col => col.id === column.id) === 0}
-                            >
-                              <ArrowLeft className="h-3 w-3" />
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleMoveColumn(column.id, "right");
-                              }}
-                              disabled={orderedColumns.findIndex(col => col.id === column.id) === orderedColumns.length - 1}
-                            >
-                              <ArrowRight className="h-3 w-3" />
-                            </Button>
-                          </div>
-                        </DropdownMenuCheckboxItem>
-                      );
-                    })}
+                  <DropdownMenuContent align="end" className="w-[550px]">
+                    <ColumnMenuContent />
                   </DropdownMenuContent>
                 </DropdownMenu>
                 <Button variant="outline" size="sm" onClick={() => setIsFullScreen(!isFullScreen)}>
@@ -294,43 +397,93 @@ export function PlayersTable<TData extends Record<string, unknown> & { id: strin
                                 <Filter className="h-3 w-3" />
                               </Button>
                             </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
-                              <DropdownMenuLabel>Opções da Coluna</DropdownMenuLabel>
+                            <DropdownMenuContent align="end" className="w-[280px]">
+                              <DropdownMenuLabel>Gerenciar Coluna</DropdownMenuLabel>
                               <DropdownMenuSeparator />
-                              <DropdownMenuCheckboxItem
-                                checked={columnVisibility[column.id]}
-                                onCheckedChange={(value) =>
-                                  setColumnVisibility((prev) => ({
-                                    ...prev,
-                                    [column.id]: value,
-                                  }))
-                                }
-                              >
-                                Ocultar
-                              </DropdownMenuCheckboxItem>
-                              <DropdownMenuSeparator />
-                              <div className="flex items-center justify-between px-2 py-1.5 text-sm">
+                              <div className="p-3 space-y-3">
+                                <div className="flex items-center gap-2">
+                                  <span className="text-sm font-medium">Posição:</span>
+                                  <input
+                                    type="number"
+                                    min="1"
+                                    max={orderedColumns.length}
+                                    value={editingPosition[column.id] ?? (orderedColumns.findIndex(col => col.id === column.id) + 1)}
+                                    onChange={(e) => {
+                                      setEditingPosition(prev => ({
+                                        ...prev,
+                                        [column.id]: e.target.value
+                                      }));
+                                    }}
+                                    onBlur={(e) => {
+                                      const value = parseInt(e.target.value);
+                                      if (value && !isNaN(value)) {
+                                        handleOrderChange(column.id, value);
+                                      }
+                                      setEditingPosition(prev => {
+                                        const newState = {...prev};
+                                        delete newState[column.id];
+                                        return newState;
+                                      });
+                                    }}
+                                    onKeyDown={(e) => {
+                                      e.stopPropagation();
+                                      if (e.key === 'Enter') {
+                                        const value = parseInt(e.currentTarget.value);
+                                        if (value && !isNaN(value)) {
+                                          handleOrderChange(column.id, value);
+                                        }
+                                        e.currentTarget.blur();
+                                      }
+                                    }}
+                                    onPointerDown={(e) => e.stopPropagation()}
+                                    onFocus={(e) => e.stopPropagation()}
+                                    onClick={(e) => e.stopPropagation()}
+                                    className="w-16 h-8 px-2 text-sm font-medium border rounded-md text-center bg-background hover:bg-accent focus:outline-none focus:ring-2 focus:ring-primary transition-colors [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                                />
+                                </div>
+                                <div className="flex gap-2">
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    className="flex-1"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      handleMoveColumn(column.id, "left");
+                                    }}
+                                    disabled={orderedColumns.findIndex(col => col.id === column.id) === 0}
+                                  >
+                                    <ArrowLeft className="h-4 w-4 mr-1" />
+                                    Esquerda
+                                  </Button>
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    className="flex-1"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      handleMoveColumn(column.id, "right");
+                                    }}
+                                    disabled={orderedColumns.findIndex(col => col.id === column.id) === orderedColumns.length - 1}
+                                  >
+                                    Direita
+                                    <ArrowRight className="h-4 w-4 ml-1" />
+                                  </Button>
+                                </div>
+                                <DropdownMenuSeparator />
                                 <Button
-                                  variant="ghost"
-                                  size="icon"
+                                  variant="outline"
+                                  size="sm"
+                                  className="w-full"
                                   onClick={(e) => {
                                     e.stopPropagation();
-                                    handleMoveColumn(column.id, "left");
+                                    setColumnVisibility((prev) => ({
+                                      ...prev,
+                                      [column.id]: false,
+                                    }));
                                   }}
-                                  disabled={orderedColumns.findIndex(col => col.id === column.id) === 0}
                                 >
-                                  <ArrowLeft className="h-3 w-3" />
-                                </Button>
-                                <Button
-                                  variant="ghost"
-                                  size="icon"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleMoveColumn(column.id, "right");
-                                  }}
-                                  disabled={orderedColumns.findIndex(col => col.id === column.id) === orderedColumns.length - 1}
-                                >
-                                  <ArrowRight className="h-3 w-3" />
+                                  <EyeOff className="h-4 w-4 mr-2" />
+                                  Ocultar Coluna
                                 </Button>
                               </div>
                             </DropdownMenuContent>
