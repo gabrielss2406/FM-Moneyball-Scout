@@ -24,6 +24,12 @@ export interface Player {
   };
 }
 
+export interface View {
+  view: {
+    player_data: Player[];
+  };
+}
+
 export interface PlayerStore {
   players: Player[];
   hiddenPlayers: string[];

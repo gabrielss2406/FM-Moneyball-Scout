@@ -320,14 +320,14 @@ export function PlayersTable<TData extends Record<string, unknown> & { id: strin
                   <AlertDialogTrigger asChild>
                     <Button variant="outline" size="sm">
                       <Save className="h-4 w-4 mr-2" />
-                      Salvar Formato
+                      Salvar
                     </Button>
                   </AlertDialogTrigger>
                   <AlertDialogContent>
                     <AlertDialogHeader>
-                      <AlertDialogTitle>Salvar Formato?</AlertDialogTitle>
+                      <AlertDialogTitle>Salvar Tabela?</AlertDialogTitle>
                       <AlertDialogDescription>
-                        Isso irá salvar a ordem e visibilidade atual das colunas para esta view.
+                        Isso irá todas as linhas, ordenações e filtros dessa tabela.
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
