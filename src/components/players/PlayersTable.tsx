@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -13,6 +14,7 @@ import { PlayersTableProps, ColumnDef } from "@/types/components/players";
 import ExcelJS from 'exceljs';
 import { useToast } from "@/components/ui/use-toast";
 import * as React from "react";
+import { usePlayerStore } from "@/store/playerStore";
 
 // Helper function to get color based on value
 const getColorForValue = (value: number, min: number, max: number): React.CSSProperties => {
@@ -52,6 +54,7 @@ export function PlayersTable<TData extends Record<string, unknown> & { id: strin
   const [isSaveDialogOpen, setIsSaveDialogOpen] = useState(false);
   const [editingPosition, setEditingPosition] = useState<{[key: string]: string}>({});
   const { toast } = useToast();
+  const { selectedPlayers, setSelectedPlayers, hidePlayers } = usePlayerStore();
 
   const filteredData = data.filter(item =>
     Object.values(item).some(value =>
@@ -82,7 +85,8 @@ export function PlayersTable<TData extends Record<string, unknown> & { id: strin
     return stats;
   }, [data, columns]);
 
-  const handleExportToXLSX = async () => {
+  const handleExportToXLSX = async (exportData?: TData[]) => {
+    const dataToExport = exportData || filteredData;
     const workbook = new ExcelJS.Workbook();
     const worksheet = workbook.addWorksheet('Jogadores');
 
@@ -96,7 +100,7 @@ export function PlayersTable<TData extends Record<string, unknown> & { id: strin
       fgColor: { argb: 'FFE0E0E0' }
     };
 
-    filteredData.forEach(row => {
+    dataToExport.forEach(row => {
       const rowData = visibleColumns.map(col => {
         const value = col.cell 
           ? col.cell({ row, getValue: (key) => row[key] }) 
@@ -158,6 +162,23 @@ export function PlayersTable<TData extends Record<string, unknown> & { id: strin
     newOrder.splice(targetIndex, 0, removed);
     
     setOrderedColumns(newOrder);
+  };
+
+  const handleSelectAll = (checked: boolean) => {
+    if (checked) {
+      const allVisibleIds = filteredData.map(row => row.id);
+      setSelectedPlayers(allVisibleIds);
+    } else {
+      setSelectedPlayers([]);
+    }
+  };
+
+  const handleSelectRow = (id: string, checked: boolean) => {
+    if (checked) {
+      setSelectedPlayers([...selectedPlayers, id]);
+    } else {
+      setSelectedPlayers(selectedPlayers.filter(playerId => playerId !== id));
+    }
   };
 
   // Componente de menu de colunas reutilizável
@@ -295,6 +316,26 @@ export function PlayersTable<TData extends Record<string, unknown> & { id: strin
                 </Badge>
               </CardTitle>
               <div className="flex items-center gap-2">
+                {selectedPlayers.length > 0 && (
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button variant="outline" size="sm">
+                        Ações em Lote ({selectedPlayers.length})
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem onClick={() => hidePlayers(selectedPlayers)}>
+                        <EyeOff className="h-4 w-4 mr-2" />
+                        Ocultar Selecionados
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onClick={() => handleExportToXLSX(filteredData.filter(row => selectedPlayers.includes(row.id)))}>
+                        <Download className="h-4 w-4 mr-2" />
+                        Exportar Selecionados
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                )}
+
                 <AlertDialog open={isResetDialogOpen} onOpenChange={setIsResetDialogOpen}>
                   <AlertDialogTrigger asChild>
                     <Button variant="outline" size="sm">
@@ -337,7 +378,7 @@ export function PlayersTable<TData extends Record<string, unknown> & { id: strin
                   </AlertDialogContent>
                 </AlertDialog>
 
-                <Button variant="outline" size="sm" onClick={handleExportToXLSX}>
+                <Button variant="outline" size="sm" onClick={() => handleExportToXLSX()}>
                   <Download className="h-4 w-4 mr-2" />
                   Exportar
                 </Button>
@@ -373,7 +414,15 @@ export function PlayersTable<TData extends Record<string, unknown> & { id: strin
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Ações</TableHead>
+                    <TableHead>
+                      <div className="flex items-center space-x-2">
+                        <Checkbox 
+                          checked={selectedPlayers.length === filteredData.length && filteredData.length > 0}
+                          onCheckedChange={handleSelectAll}
+                        />
+                        <span>Ações</span>
+                      </div>
+                    </TableHead>
                     {visibleColumns.map((column) => (
                       <TableHead 
                         key={column.id}
@@ -497,13 +546,19 @@ export function PlayersTable<TData extends Record<string, unknown> & { id: strin
                   {filteredData.map((row) => (
                     <TableRow key={row.id} className="cursor-pointer">
                       <TableCell>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => onHidePlayer(row.id)}
-                        >
-                          <EyeOff className="h-4 w-4" />
-                        </Button>
+                        <div className="flex items-center space-x-2">
+                          <Checkbox
+                            checked={selectedPlayers.includes(row.id)}
+                            onCheckedChange={(checked) => handleSelectRow(row.id, !!checked)}
+                          />
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => onHidePlayer(row.id)}
+                          >
+                            <EyeOff className="h-4 w-4" />
+                          </Button>
+                        </div>
                       </TableCell>
                       {visibleColumns.map((column) => {
                         const cellValue = row[column.accessorKey as string];

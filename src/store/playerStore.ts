@@ -41,7 +41,10 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
   filtersInitialized: false,
   
   setPlayers: (players) => set({ players }),
-  hidePlayer: (id) => set(state => ({ hiddenPlayers: [...state.hiddenPlayers, id] })),
+  hidePlayers: (ids) => set((state) => ({ 
+    hiddenPlayers: [...new Set([...state.hiddenPlayers, ...ids])],
+    selectedPlayers: state.selectedPlayers.filter(id => !ids.includes(id))
+  })),
   setSelectedPlayers: (ids) => set({ selectedPlayers: ids }),
   setFilters: (newFilters) => set(state => ({ 
     filters: { ...state.filters, ...newFilters } 

@@ -13,18 +13,22 @@ import { usePlayerStore } from "@/store/playerStore";
 import { cn } from "@/lib/utils";
 import { Spinner } from "@/components/ui/spinner";
 
-const Analysis = () => {
+export const Analysis = () => {
   const { data: views, isLoading, isError, error } = useViews();
   const [selectedViewId, setSelectedViewId] = useState<string | undefined>(undefined);
   const { data: viewDetails, isLoading: isLoadingViewDetails, isFetching: isFetchingViewDetails, isError: isErrorViewDetails, error: errorViewDetails } = useViewDetails(selectedViewId || "");
   const [showTable, setShowTable] = useState(false);
   const [columnVisibility, setColumnVisibility] = useState<Record<string, boolean>>({});
   const [orderedColumns, setOrderedColumns] = useState<ColumnDef<any>[]>([]);
-  const [hiddenPlayerIds, setHiddenPlayerIds] = useState<Set<string>>(new Set());
+  const [localHiddenPlayerIds, setLocalHiddenPlayerIds] = useState<Set<string>>(new Set());
   const [sortConfig, setSortConfig] = useState<{ key: string; direction: 'ascending' | 'descending' } | null>(null);
   const [isFiltersOpen, setIsFiltersOpen] = useState(false);
 
-  const { appliedFilters, setFilters, applyFilters } = usePlayerStore();
+  const { appliedFilters, setFilters, applyFilters, hiddenPlayers: storeHiddenPlayerIds, hidePlayers } = usePlayerStore();
+
+  const allHiddenPlayerIds = useMemo(() => {
+    return new Set([...localHiddenPlayerIds, ...storeHiddenPlayerIds]);
+  }, [localHiddenPlayerIds, storeHiddenPlayerIds]);
 
   // Memoize player data with added unique IDs
   const playersWithId = useMemo(() => {
@@ -99,7 +103,7 @@ const Analysis = () => {
 
     const savedHiddenPlayerIds = localStorage.getItem(`hiddenPlayerIds_${selectedViewId}`);
     if (savedHiddenPlayerIds) {
-      setHiddenPlayerIds(new Set(JSON.parse(savedHiddenPlayerIds)));
+      setLocalHiddenPlayerIds(new Set(JSON.parse(savedHiddenPlayerIds)));
     }
 
     const savedFilters = localStorage.getItem(`appliedFilters_${selectedViewId}`);
@@ -126,11 +130,7 @@ const Analysis = () => {
   };
 
   const onHidePlayer = (playerId: string) => {
-    setHiddenPlayerIds(prev => {
-      const newSet = new Set(prev);
-      newSet.add(playerId);
-      return newSet;
-    });
+    hidePlayers([playerId]);
   };
 
   const resetColumns = () => {
@@ -138,7 +138,7 @@ const Analysis = () => {
     setColumnVisibility(
       columns.reduce((acc, column) => ({ ...acc, [column.id]: true }), {})
     );
-    setHiddenPlayerIds(new Set());
+    setLocalHiddenPlayerIds(new Set());
     setSortConfig(null);
   };
 
@@ -146,7 +146,7 @@ const Analysis = () => {
     if (selectedViewId) {
       localStorage.setItem(`columnVisibility_${selectedViewId}`, JSON.stringify(columnVisibility));
       localStorage.setItem(`orderedColumns_${selectedViewId}`, JSON.stringify(orderedColumns));
-      localStorage.setItem(`hiddenPlayerIds_${selectedViewId}`, JSON.stringify(Array.from(hiddenPlayerIds)));
+      localStorage.setItem(`hiddenPlayerIds_${selectedViewId}`, JSON.stringify(Array.from(localHiddenPlayerIds)));
       localStorage.setItem(`appliedFilters_${selectedViewId}`, JSON.stringify(appliedFilters));
     }
   };
@@ -220,7 +220,7 @@ const Analysis = () => {
                 <h2 className="text-2xl font-bold mb-4">Tabela de Jogadores:</h2>
                 <PlayersTable
                   columns={columns}
-                  data={sortedPlayers.filter((player) => !hiddenPlayerIds.has(player.id))}
+                  data={sortedPlayers.filter((player) => !allHiddenPlayerIds.has(player.id))}
                   columnVisibility={columnVisibility}
                   setColumnVisibility={setColumnVisibility}
                   orderedColumns={orderedColumns}
