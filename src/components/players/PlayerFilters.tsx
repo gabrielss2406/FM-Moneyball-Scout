@@ -8,7 +8,7 @@ import { Filter, X } from "lucide-react";
 import { usePlayerStore } from "@/store/playerStore";
 
 export function PlayerFilters() {
-  const { filters, setFilters, applyFilters } = usePlayerStore();
+  const { filters, setFilters, applyFilters, clearFilters } = usePlayerStore();
 
   const updateFilter = (key: string, value: any) => {
     setFilters({ [key]: value });
@@ -18,24 +18,6 @@ export function PlayerFilters() {
     if (value.length === 2) {
       setFilters({ [minKey]: value[0], [maxKey]: value[1] });
     }
-  };
-
-
-  const clearFilters = () => {
-    setFilters({
-      min_age: 15,
-      max_age: 50,
-      min_salary: 0,
-      max_salary: 500000,
-      min_games_avg: 0,
-      max_games_avg: 50,
-      contract_end_before: undefined,
-      contract_end_after: undefined,
-      min_avg_rating: 0,
-      max_avg_rating: 10,
-      min_height: 150,
-      max_height: 220,
-    });
   };
 
   return (
@@ -78,7 +60,7 @@ export function PlayerFilters() {
         <Separator />
 
         {/* Salary Range */}
-        <div className="space-y-3">
+        {/* <div className="space-y-3">
           <Label>Salário Mensal</Label>
           <div className="px-2">
             <Slider
@@ -96,10 +78,10 @@ export function PlayerFilters() {
           </div>
         </div>
 
-        <Separator />
+        <Separator /> */}
 
         {/* Games Average */}
-        <div className="space-y-3">
+        {/* <div className="space-y-3">
           <Label>Média de Jogos</Label>
           <div className="px-2">
             <Slider
@@ -117,7 +99,7 @@ export function PlayerFilters() {
           </div>
         </div>
 
-        <Separator />
+        <Separator /> */}
 
         {/* Average Rating */}
         <div className="space-y-3">
@@ -162,7 +144,7 @@ export function PlayerFilters() {
         <Separator />
 
         {/* Contract End Date */}
-        <div className="space-y-3">
+        {/* <div className="space-y-3">
           <Label>Fim do Contrato</Label>
           <div className="flex gap-2">
             <Input
@@ -178,7 +160,7 @@ export function PlayerFilters() {
               placeholder="Antes de"
             />
           </div>
-        </div>
+        </div> */}
       </CardContent>
       <CardFooter>
         <Button onClick={applyFilters} className="w-full">

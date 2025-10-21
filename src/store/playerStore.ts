@@ -4,16 +4,31 @@ import { Player, PlayerStore } from '@/types/store';
 const initialFilters = {
   min_age: 15,
   max_age: 50,
-  min_salary: 0,
-  max_salary: 500000,
-  min_games_avg: 0,
-  max_games_avg: 50,
-  contract_end_before: undefined,
-  contract_end_after: undefined,
+  // min_salary: 0,
+  // max_salary: 5000000,
+  // min_games_avg: 0,
+  // max_games_avg: 50,
+  // contract_end_before: undefined,
+  // contract_end_after: undefined,
   min_avg_rating: 0,
   max_avg_rating: 10,
   min_height: 150,
   max_height: 220,
+};
+
+const defaultFilters = {
+  min_age: undefined,
+  max_age: undefined,
+  min_salary: undefined,
+  max_salary: undefined,
+  min_games_avg: undefined,
+  max_games_avg: undefined,
+  contract_end_before: undefined,
+  contract_end_after: undefined,
+  min_avg_rating: undefined,
+  max_avg_rating: undefined,
+  min_height: undefined,
+  max_height: undefined,
 };
 
 export const usePlayerStore = create<PlayerStore>((set, get) => ({
@@ -21,7 +36,7 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
   hiddenPlayers: [],
   selectedPlayers: [],
   filters: initialFilters,
-  appliedFilters: initialFilters,
+  appliedFilters: defaultFilters,
   searchTerm: '',
   filtersInitialized: false,
   
@@ -34,4 +49,5 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
   setSearchTerm: (term) => set({ searchTerm: term }),
   setFiltersInitialized: (initialized) => set({ filtersInitialized: initialized }),
   applyFilters: () => set(state => ({ appliedFilters: state.filters })),
+  clearFilters: () => set({ filters: initialFilters, appliedFilters: defaultFilters }),
 }));

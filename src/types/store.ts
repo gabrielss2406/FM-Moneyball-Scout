@@ -65,4 +65,5 @@ export interface PlayerStore {
   setSearchTerm: (term: string) => void;
   setFiltersInitialized: (initialized: boolean) => void;
   applyFilters: () => void;
+  clearFilters: () => void;
 }

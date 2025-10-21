@@ -11,11 +11,12 @@ import { useViewDetails } from "@/hooks/useViewDetails";
 import { ColumnDef } from "@/types/components/players";
 import { usePlayerStore } from "@/store/playerStore";
 import { cn } from "@/lib/utils";
+import { Spinner } from "@/components/ui/spinner";
 
 const Analysis = () => {
   const { data: views, isLoading, isError, error } = useViews();
   const [selectedViewId, setSelectedViewId] = useState<string | undefined>(undefined);
-  const { data: viewDetails, isLoading: isLoadingViewDetails, isError: isErrorViewDetails, error: errorViewDetails } = useViewDetails(selectedViewId || "");
+  const { data: viewDetails, isLoading: isLoadingViewDetails, isFetching: isFetchingViewDetails, isError: isErrorViewDetails, error: errorViewDetails } = useViewDetails(selectedViewId || "");
   const [showTable, setShowTable] = useState(false);
   const [columnVisibility, setColumnVisibility] = useState<Record<string, boolean>>({});
   const [orderedColumns, setOrderedColumns] = useState<ColumnDef<any>[]>([]);
@@ -23,7 +24,7 @@ const Analysis = () => {
   const [sortConfig, setSortConfig] = useState<{ key: string; direction: 'ascending' | 'descending' } | null>(null);
   const [isFiltersOpen, setIsFiltersOpen] = useState(false);
 
-  const { appliedFilters } = usePlayerStore();
+  const { appliedFilters, setFilters, applyFilters } = usePlayerStore();
 
   // Memoize player data with added unique IDs
   const playersWithId = useMemo(() => {
@@ -36,25 +37,7 @@ const Analysis = () => {
     }));
   }, [viewDetails]);
 
-  const filteredPlayers = useMemo(() => {
-    return playersWithId.filter(player => {
-      const { min_age, max_age, min_salary, max_salary, min_games_avg, max_games_avg, contract_end_before, contract_end_after, min_avg_rating, max_avg_rating, min_height, max_height } = appliedFilters;
-
-      if (player.age < min_age || player.age > max_age) return false;
-      if (player.wage < min_salary || player.wage > max_salary) return false;
-      
-      const games_avg = typeof player.games_avg === 'object' ? player.games_avg.total : player.games_avg;
-      if (games_avg < min_games_avg || games_avg > max_games_avg) return false;
-
-      if (player.rating < min_avg_rating || player.rating > max_avg_rating) return false;
-      if (player.height < min_height || player.height > max_height) return false;
-
-      if (contract_end_after && new Date(player.contract_until) < new Date(contract_end_after)) return false;
-      if (contract_end_before && new Date(player.contract_until) > new Date(contract_end_before)) return false;
-
-      return true;
-    });
-  }, [playersWithId, appliedFilters]);
+  const filteredPlayers = playersWithId;
 
   // Memoize sorted players
   const sortedPlayers = useMemo(() => {
@@ -113,7 +96,19 @@ const Analysis = () => {
     } else {
       setOrderedColumns(columns);
     }
-  }, [selectedViewId, columns]);
+
+    const savedHiddenPlayerIds = localStorage.getItem(`hiddenPlayerIds_${selectedViewId}`);
+    if (savedHiddenPlayerIds) {
+      setHiddenPlayerIds(new Set(JSON.parse(savedHiddenPlayerIds)));
+    }
+
+    const savedFilters = localStorage.getItem(`appliedFilters_${selectedViewId}`);
+    if (savedFilters) {
+      setFilters(JSON.parse(savedFilters));
+      applyFilters();
+    }
+
+  }, [selectedViewId, columns, setFilters, applyFilters]);
 
   const handleMoveColumn = (columnId: string, direction: "left" | "right") => {
     setOrderedColumns(prevColumns => {
@@ -151,6 +146,8 @@ const Analysis = () => {
     if (selectedViewId) {
       localStorage.setItem(`columnVisibility_${selectedViewId}`, JSON.stringify(columnVisibility));
       localStorage.setItem(`orderedColumns_${selectedViewId}`, JSON.stringify(orderedColumns));
+      localStorage.setItem(`hiddenPlayerIds_${selectedViewId}`, JSON.stringify(Array.from(hiddenPlayerIds)));
+      localStorage.setItem(`appliedFilters_${selectedViewId}`, JSON.stringify(appliedFilters));
     }
   };
 
@@ -212,7 +209,12 @@ const Analysis = () => {
         )}
 
         <div className={cn("grid gap-6", isFiltersOpen ? "grid-cols-4" : "grid-cols-1")}>
-          <div className={cn("col-span-3", !isFiltersOpen && "col-span-1")}>
+          <div className={cn("col-span-3 relative", !isFiltersOpen && "col-span-1")}>
+            {isFetchingViewDetails && (
+              <div className="absolute inset-0 bg-background/50 flex items-center justify-center z-10">
+                <Spinner className="h-8 w-8" />
+              </div>
+            )}
             {showTable && viewDetails && (
               <div>
                 <h2 className="text-2xl font-bold mb-4">Tabela de Jogadores:</h2>
