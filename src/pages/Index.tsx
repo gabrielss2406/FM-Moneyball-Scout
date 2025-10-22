@@ -26,16 +26,6 @@ const mockUploadActivities: UploadActivity[] = [
 
 const Index = () => {
   const { toast } = useToast();
-  const [theme, setTheme] = useState("light"); // 'light' or 'dark'
-
-  useEffect(() => {
-    document.documentElement.classList.remove("light", "dark");
-    document.documentElement.classList.add(theme);
-  }, [theme]);
-
-  const toggleTheme = () => {
-    setTheme(prevTheme => (prevTheme === "light" ? "dark" : "light"));
-  };
 
   const triggerNotification = () => {
     toast({
@@ -120,21 +110,6 @@ const Index = () => {
             <p className="text-muted-foreground">Clique no botão para simular uma notificação.</p>
             <Button onClick={triggerNotification} className="w-fit">
               Disparar Notificação de Teste
-            </Button>
-          </CardContent>
-        </Card>
-
-        {/* Theme Switcher */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              Personalização
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-4">
-            <p className="text-muted-foreground">Alterne entre o tema claro e escuro.</p>
-            <Button onClick={toggleTheme} className="w-fit">
-              Alternar Tema ({theme === "light" ? "Escuro" : "Claro"})
             </Button>
           </CardContent>
         </Card>

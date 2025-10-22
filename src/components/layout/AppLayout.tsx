@@ -1,5 +1,5 @@
 import { NavLink, useNavigate } from "react-router-dom";
-import { BarChart3, Users, Upload, Settings, Target, LogOut } from "lucide-react";
+import { BarChart3, Users, Upload, Settings, Target, LogOut, Sun, Moon } from "lucide-react";
 import { signOut } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import {
@@ -17,6 +17,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import logo from "@/assets/logo.png";
+import { useThemeStore } from "@/store/themeStore";
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -85,6 +86,7 @@ function AppSidebar() {
 
 export function AppLayout({ children }: AppLayoutProps) {
   const navigate = useNavigate();
+  const { theme, toggleTheme } = useThemeStore();
 
   const handleLogout = async () => {
     try {
@@ -107,6 +109,13 @@ export function AppLayout({ children }: AppLayoutProps) {
             <div className="flex-1" />
 
             <div className="flex items-center gap-4">
+              <Button variant="ghost" size="icon" onClick={toggleTheme}>
+                {theme === 'dark' ? (
+                  <Sun className="h-5 w-5" />
+                ) : (
+                  <Moon className="h-5 w-5" />
+                )}
+              </Button>
               <Button variant="destructive" size="sm" onClick={handleLogout}>
                 <LogOut className="h-4 w-4 mr-2" />
                 Sair
