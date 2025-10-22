@@ -32,6 +32,119 @@ const getColorForValue = (value: number, min: number, max: number): React.CSSPro
   };
 };
 
+// Componente separado para cada item da coluna
+function ColumnMenuItem<TData>({ 
+  column, 
+  orderedColumns, 
+  columnVisibility, 
+  setColumnVisibility, 
+  handleMoveColumn, 
+  handleOrderChange 
+}: {
+  column: ColumnDef<TData>;
+  orderedColumns: ColumnDef<TData>[];
+  columnVisibility: Record<string, boolean>;
+  setColumnVisibility: React.Dispatch<React.SetStateAction<Record<string, boolean>>>;
+  handleMoveColumn: (columnId: string, direction: "left" | "right") => void;
+  handleOrderChange: (columnId: string, newPosition: number) => void;
+}) {
+  const isVisible = columnVisibility[column.id];
+  const currentIndex = orderedColumns.findIndex((col) => col.id === column.id);
+  const currentPosition = currentIndex + 1;
+
+  const [tempValue, setTempValue] = React.useState<number | string>(currentPosition);
+
+  React.useEffect(() => {
+    setTempValue(currentPosition);
+  }, [currentPosition]);
+
+  const applyReorder = () => {
+    const newPosition = parseInt(tempValue as string);
+    if (!isNaN(newPosition) && newPosition !== currentPosition) {
+      handleOrderChange(column.id, newPosition);
+    } else {
+      setTempValue(currentPosition);
+    }
+  };
+
+  return (
+    <div className="capitalize flex items-center justify-between gap-3 pr-2 px-2 py-1 hover:bg-accent rounded-md transition-colors">
+      <div className="flex items-center gap-2 flex-1 min-w-0">
+        <input
+          type="number"
+          min="1"
+          max={orderedColumns.length}
+          value={tempValue}
+          onChange={(e) => {
+            const value = e.target.value === "" ? "" : parseInt(e.target.value);
+            if (value === "" || (!isNaN(value) && value >= 1 && value <= orderedColumns.length)) {
+              setTempValue(value);
+            }
+          }}
+          onBlur={applyReorder}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              applyReorder();
+            }
+            e.stopPropagation();
+          }}
+          onPointerDown={(e) => e.stopPropagation()}
+          onFocus={(e) => e.stopPropagation()}
+          onClick={(e) => e.stopPropagation()}
+          className="w-12 h-7 px-2 text-sm font-medium border rounded-md text-center bg-background hover:bg-accent focus:outline-none focus:ring-2 focus:ring-primary transition-colors [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+        />
+
+        <span className={`truncate ${!isVisible ? 'opacity-50' : ''}`}>
+          {column.header}
+        </span>
+      </div>
+
+      <div className="flex items-center gap-1 flex-shrink-0">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-6 w-6"
+          onClick={(e) => {
+            e.stopPropagation();
+            setColumnVisibility((prev) => ({
+              ...prev,
+              [column.id]: !isVisible,
+            }));
+          }}
+        >
+          {isVisible ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
+        </Button>
+
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-6 w-6"
+          onClick={(e) => {
+            e.stopPropagation();
+            handleMoveColumn(column.id, "left");
+          }}
+          disabled={currentIndex === 0}
+        >
+          <ArrowLeft className="h-3 w-3" />
+        </Button>
+
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-6 w-6"
+          onClick={(e) => {
+            e.stopPropagation();
+            handleMoveColumn(column.id, "right");
+          }}
+          disabled={currentIndex === orderedColumns.length - 1}
+        >
+          <ArrowRight className="h-3 w-3" />
+        </Button>
+      </div>
+    </div>
+  );
+}
 
 export function PlayersTable<TData extends Record<string, unknown> & { id: string }>({
   columns,
@@ -143,8 +256,11 @@ export function PlayersTable<TData extends Record<string, unknown> & { id: strin
     });
   };
 
-  const filteredColumns = orderedColumns.filter(column =>
-    column.header.toLowerCase().includes(columnSearchTerm.toLowerCase())
+  const filteredColumns = useMemo(
+    () => orderedColumns.filter(column =>
+      column.header.toLowerCase().includes(columnSearchTerm.toLowerCase())
+    ),
+    [orderedColumns, columnSearchTerm]
   );
 
   const handleOrderChange = (columnId: string, newPosition: number) => {
@@ -180,127 +296,6 @@ export function PlayersTable<TData extends Record<string, unknown> & { id: strin
       setSelectedPlayers(selectedPlayers.filter(playerId => playerId !== id));
     }
   };
-
-  // Componente de menu de colunas reutilizável
-  const ColumnMenuContent = () => (
-    <>
-      <DropdownMenuLabel>Alternar Colunas</DropdownMenuLabel>
-      <DropdownMenuSeparator />
-      <div className="px-2 py-1">
-        <Input
-          placeholder="Buscar colunas..."
-          value={columnSearchTerm}
-          onChange={(e) => setColumnSearchTerm(e.target.value)}
-          className="h-8"
-        />
-      </div>
-      <DropdownMenuSeparator />
-      <ScrollArea className="h-[250px]">
-        {filteredColumns.map((column) => {
-          const isVisible = columnVisibility[column.id];
-          const currentIndex = orderedColumns.findIndex((col) => col.id === column.id);
-          const currentPosition = currentIndex + 1;
-
-          const [tempValue, setTempValue] = React.useState<number | string>(currentPosition);
-
-          React.useEffect(() => {
-            setTempValue(currentPosition);
-          }, [currentPosition]);
-
-          // 👇 função única pra aplicar reordenação
-          const applyReorder = () => {
-            const newPosition = parseInt(tempValue as string);
-            if (!isNaN(newPosition) && newPosition !== currentPosition) {
-              handleOrderChange(column.id, newPosition);
-            } else {
-              setTempValue(currentPosition);
-            }
-          };
-
-          return (
-            <div
-              key={column.id}
-              className="capitalize flex items-center justify-between gap-3 pr-2 px-2 py-1 hover:bg-accent rounded-md transition-colors"
-            >
-              <div className="flex items-center gap-2 flex-1 min-w-0">
-                <input
-                  type="number"
-                  min="1"
-                  max={orderedColumns.length}
-                  value={tempValue}
-                  onChange={(e) => {
-                    const value = e.target.value === "" ? "" : parseInt(e.target.value);
-                    if (value === "" || (!isNaN(value) && value >= 1 && value <= orderedColumns.length)) {
-                      setTempValue(value);
-                    }
-                  }}
-                  onBlur={applyReorder}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      applyReorder();
-                    }
-                    e.stopPropagation();
-                  }}
-                  onPointerDown={(e) => e.stopPropagation()}
-                  onFocus={(e) => e.stopPropagation()}
-                  onClick={(e) => e.stopPropagation()}
-                  className="w-12 h-7 px-2 text-sm font-medium border rounded-md text-center bg-background hover:bg-accent focus:outline-none focus:ring-2 focus:ring-primary transition-colors [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-                />
-
-                <span className={`truncate ${!isVisible ? 'opacity-50' : ''}`}>
-                  {column.header}
-                </span>
-              </div>
-
-              <div className="flex items-center gap-1 flex-shrink-0">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-6 w-6"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setColumnVisibility((prev) => ({
-                      ...prev,
-                      [column.id]: !isVisible,
-                    }));
-                  }}
-                >
-                  {isVisible ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
-                </Button>
-
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-6 w-6"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleMoveColumn(column.id, "left");
-                  }}
-                  disabled={currentIndex === 0}
-                >
-                  <ArrowLeft className="h-3 w-3" />
-                </Button>
-
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-6 w-6"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleMoveColumn(column.id, "right");
-                  }}
-                  disabled={currentIndex === orderedColumns.length - 1}
-                >
-                  <ArrowRight className="h-3 w-3" />
-                </Button>
-              </div>
-            </div>
-          );
-        })}
-      </ScrollArea>
-    </>
-  );
 
   return (
     <div className={cn("grid grid-cols-1 lg:grid-cols-4 gap-6", isFullScreen && "fixed inset-0 z-50 bg-background p-4 lg:grid-cols-1")}>
@@ -389,7 +384,37 @@ export function PlayersTable<TData extends Record<string, unknown> & { id: strin
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-[550px]">
-                    <ColumnMenuContent />
+                    <DropdownMenuLabel>Alternar Colunas</DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    <div className="px-2 py-1" onPointerDown={(e) => e.stopPropagation()}>
+                      <Input
+                        placeholder="Buscar colunas..."
+                        value={columnSearchTerm}
+                        onChange={(e) => {
+                          e.stopPropagation();
+                          setColumnSearchTerm(e.target.value);
+                        }}
+                        onKeyDown={(e) => e.stopPropagation()}
+                        onClick={(e) => e.stopPropagation()}
+                        onFocus={(e) => e.stopPropagation()}
+                        onPointerDown={(e) => e.stopPropagation()}
+                        className="h-8"
+                      />
+                    </div>
+                    <DropdownMenuSeparator />
+                    <ScrollArea className="h-[250px]">
+                      {filteredColumns.map((column) => (
+                        <ColumnMenuItem
+                          key={column.id}
+                          column={column}
+                          orderedColumns={orderedColumns}
+                          columnVisibility={columnVisibility}
+                          setColumnVisibility={setColumnVisibility}
+                          handleMoveColumn={handleMoveColumn}
+                          handleOrderChange={handleOrderChange}
+                        />
+                      ))}
+                    </ScrollArea>
                   </DropdownMenuContent>
                 </DropdownMenu>
                 <Button variant="outline" size="sm" onClick={() => setIsFullScreen(!isFullScreen)}>
