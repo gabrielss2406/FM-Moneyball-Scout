@@ -3,16 +3,43 @@ import { UploadZone } from "@/components/upload/UploadZone";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { FileText, Calendar, Users, Zap } from "lucide-react";
+import { FileText, Calendar, Users, Zap, Check, X } from "lucide-react";
 import { useViews } from "@/hooks/useViews";
 import { POSITIONS } from "@/lib/constants";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { useState } from "react";
+import { Input } from "@/components/ui/input";
 
 const Upload = () => {
   const { data: views, isLoading, isError, error } = useViews();
+  const [editingViewId, setEditingViewId] = useState<string | null>(null);
+  const [editedViewName, setEditedViewName] = useState<string>("");
 
   const getPositionLabel = (value: string) => {
     const position = POSITIONS.find(pos => pos.value === value);
     return position ? position.label : value;
+  };
+
+  const handleDelete = (viewId: string) => {
+    console.log(`Mock: Deleting view with ID: ${viewId}`);
+    // Here you would typically call your API to delete the view
+  };
+
+  const handleEdit = (viewId: string, currentName: string) => {
+    setEditingViewId(viewId);
+    setEditedViewName(currentName);
+  };
+
+  const handleConfirmEdit = (viewId: string) => {
+    console.log(`Mock: Updating view ID: ${viewId} with new name: ${editedViewName}`);
+    // Here you would typically call your API to update the view name
+    setEditingViewId(null);
+    setEditedViewName("");
+  };
+
+  const handleCancelEdit = () => {
+    setEditingViewId(null);
+    setEditedViewName("");
   };
 
   if (isError) {
@@ -53,7 +80,15 @@ const Upload = () => {
                   className="flex items-center justify-between p-4 border border-border rounded-lg hover:bg-muted/50 transition-colors"
                 >
                   <div className="flex-1">
-                    <h3 className="font-medium text-foreground">{view.name}</h3>
+                    {editingViewId === view.id ? (
+                      <Input
+                        value={editedViewName}
+                        onChange={(e) => setEditedViewName(e.target.value)}
+                        className="w-auto"
+                      />
+                    ) : (
+                      <h3 className="font-medium text-foreground">{view.name}</h3>
+                    )}
                     <div className="flex items-center gap-4 mt-2 text-xs text-muted-foreground">
                       <div className="flex items-center gap-1">
                         <Calendar className="h-3 w-3" />
@@ -83,6 +118,41 @@ const Upload = () => {
                     <Button size="sm" variant="outline">
                       Abrir
                     </Button>
+                    {editingViewId === view.id ? (
+                      <>
+                        <Button size="sm" onClick={() => handleConfirmEdit(view.id)}>
+                          <Check className="h-4 w-4" />
+                          Confirmar
+                        </Button>
+                        <Button size="sm" variant="outline" onClick={handleCancelEdit}>
+                          <X className="h-4 w-4" />
+                          Cancelar
+                        </Button>
+                      </>
+                    ) : (
+                      <Button size="sm" variant="outline" onClick={() => handleEdit(view.id, view.name)}>
+                        Editar
+                      </Button>
+                    )}
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button size="sm" variant="destructive">
+                          Excluir
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Você tem certeza?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            Esta ação não pode ser desfeita. Isso excluirá permanentemente a visão "{view.name}" e removerá seus dados de nossos servidores.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                          <AlertDialogAction onClick={() => handleDelete(view.id)}>Continuar</AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
                   </div>
                 </div>
               ))}
