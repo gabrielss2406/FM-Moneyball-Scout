@@ -13,8 +13,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { POSITIONS } from "@/lib/constants";
+import React, { forwardRef, useImperativeHandle } from 'react';
 
-export function UploadZone() {
+export const UploadZone = forwardRef((props, ref) => {
   const {
     files,
     isDragOver,
@@ -29,6 +30,10 @@ export function UploadZone() {
     handleRetry,
     handleRemoveFile,
   } = useUploadPlayerFile();
+
+  useImperativeHandle(ref, () => ({
+    openFileDialog,
+  }));
 
   const getStatusIcon = (status: UploadFile["status"]) => {
     switch (status) {
@@ -186,4 +191,4 @@ export function UploadZone() {
       )}
     </div>
   );
-}
+})

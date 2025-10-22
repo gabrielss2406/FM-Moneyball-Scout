@@ -7,13 +7,22 @@ import { FileText, Calendar, Users, Zap, Check, X } from "lucide-react";
 import { useViews } from "@/hooks/useViews";
 import { POSITIONS } from "@/lib/constants";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
-import { useState } from "react";
+import { useRef, useEffect, useState } from "react";
 import { Input } from "@/components/ui/input";
+import { useLocation } from "react-router-dom";
 
 const Upload = () => {
   const { data: views, isLoading, isError, error } = useViews();
   const [editingViewId, setEditingViewId] = useState<string | null>(null);
   const [editedViewName, setEditedViewName] = useState<string>("");
+  const location = useLocation();
+  const uploadZoneRef = useRef<{ openFileDialog: () => void }>(null);
+
+  useEffect(() => {
+    if (location.state?.openFileDialog && uploadZoneRef.current) {
+      uploadZoneRef.current.openFileDialog();
+    }
+  }, [location.state]);
 
   const getPositionLabel = (value: string) => {
     const position = POSITIONS.find(pos => pos.value === value);
@@ -60,7 +69,7 @@ const Upload = () => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Upload Section */}
           <div>
-            <UploadZone />
+            <UploadZone ref={uploadZoneRef} />
           </div>
 
           {/* Existing Views */}

@@ -6,15 +6,16 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/componen
 import { Separator } from "@/components/ui/separator";
 import { Filter, X } from "lucide-react";
 import { usePlayerStore } from "@/store/playerStore";
+import { Filters } from "@/types/store";
 
 export function PlayerFilters() {
   const { filters, setFilters, applyFilters, clearFilters } = usePlayerStore();
 
-  const updateFilter = (key: string, value: any) => {
+  const updateFilter = (key: keyof Filters, value: Filters[typeof key]) => {
     setFilters({ [key]: value });
   };
 
-  const updateRangeFilter = (minKey: string, maxKey: string, value: number[]) => {
+  const updateRangeFilter = (minKey: keyof Filters, maxKey: keyof Filters, value: number[]) => {
     if (value.length === 2) {
       setFilters({ [minKey]: value[0], [maxKey]: value[1] });
     }

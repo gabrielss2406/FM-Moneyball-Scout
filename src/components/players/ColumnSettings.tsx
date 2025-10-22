@@ -13,7 +13,7 @@ interface ColumnSettingsProps<TData> {
   resetColumns: () => void;
 }
 
-export function ColumnSettings<TData extends Record<string, any>>({
+export function ColumnSettings<TData>({
   columns,
   columnVisibility,
   setColumnVisibility,

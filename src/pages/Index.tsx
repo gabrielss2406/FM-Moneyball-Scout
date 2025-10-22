@@ -4,18 +4,53 @@ import { PlayersTable } from "@/components/players/PlayersTable";
 import { PlayerRadarChart } from "@/components/players/PlayerRadarChart";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Users, TrendingUp, Database, Award, Upload, Zap } from "lucide-react";
+import { Users, TrendingUp, Database, Award, Upload, Zap, Bell, UploadCloud } from "lucide-react";
 import heroBg from "@/assets/hero-bg.jpg";
+import { useState, useEffect } from "react";
+import { useToast } from "@/components/ui/use-toast";
+import { useNavigate } from "react-router-dom";
 
-const mockRadarData = [
-  { attribute: "Pace", value: 85, fill: "hsl(var(--chart-1))" },
-  { attribute: "Shooting", value: 78, fill: "hsl(var(--chart-2))" },
-  { attribute: "Passing", value: 92, fill: "hsl(var(--chart-3))" },
-  { attribute: "Defending", value: 45, fill: "hsl(var(--chart-4))" },
-  { attribute: "Physical", value: 76, fill: "hsl(var(--chart-5))" },
+interface UploadActivity {
+  id: string;
+  fileName: string;
+  date: string;
+  status: "success" | "failed";
+}
+
+const mockUploadActivities: UploadActivity[] = [
+  { id: "1", fileName: "players_2023_01.html", date: "2023-10-20 10:00", status: "success" },
+  { id: "2", fileName: "players_2023_02.html", date: "2023-10-20 11:30", status: "failed" },
+  { id: "3", fileName: "players_2023_03.html", date: "2023-10-21 09:00", status: "success" },
+  { id: "4", fileName: "players_2023_04.html", date: "2023-10-21 14:00", status: "success" },
 ];
 
 const Index = () => {
+  const { toast } = useToast();
+  const [theme, setTheme] = useState("light"); // 'light' or 'dark'
+
+  useEffect(() => {
+    document.documentElement.classList.remove("light", "dark");
+    document.documentElement.classList.add(theme);
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme(prevTheme => (prevTheme === "light" ? "dark" : "light"));
+  };
+
+  const triggerNotification = () => {
+    toast({
+      title: "Novos Jogadores Adicionados!",
+      description: "25 novos jogadores foram adicionados à sua visão 'Wonderkids'.",
+      duration: 5000,
+    });
+  };
+
+  const navigate = useNavigate();
+
+  const handleUploadClick = () => {
+    navigate('/upload', { state: { openFileDialog: true } });
+  };
+
   return (
     <AppLayout>
       <div className="space-y-6">
@@ -33,7 +68,7 @@ const Index = () => {
               Análise avançada de jogadores com dados do Football Manager
             </p>
             <div className="flex items-center gap-4">
-              <Button className="bg-gradient-primary hover:bg-primary-hover shadow-glow">
+              <Button className="bg-gradient-primary hover:bg-primary-hover shadow-glow" onClick={handleUploadClick}>
                 <Upload className="h-4 w-4 mr-2" />
                 Enviar Dados do FM
               </Button>
@@ -46,86 +81,61 @@ const Index = () => {
           <div className="absolute top-0 right-0 w-64 h-64 bg-gradient-primary opacity-10 rounded-full blur-3xl" />
         </div>
 
-        {/* Stats Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <StatsCard
-            title="Total de Jogadores"
-            value="1,847"
-            subtitle="Analisados"
-            icon={Users}
-            trend="up"
-            trendValue="12%"
-          />
-          <StatsCard
-            title="Pontuação Média Moneyball"
-            value="7.3"
-            subtitle="Nesta temporada"
-            icon={TrendingUp}
-            trend="up"
-            trendValue="0.4"
-          />
-          <StatsCard
-            title="Visões do Banco de Dados"
-            value="23"
-            subtitle="Ativas"
-            icon={Database}
-            trend="neutral"
-          />
-          <StatsCard
-            title="Principais Promessas"
-            value="156"
-            subtitle="Sub-23"
-            icon={Award}
-            trend="up"
-            trendValue="8"
-          />
-        </div>
-
-        {/* Main Content Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-
-          {/* Radar Chart */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Award className="h-5 w-5 text-primary" />
-                Atributos do Jogador
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <PlayerRadarChart data={mockRadarData} />
-              <div className="mt-4 pt-4 border-t border-border">
-                <p className="text-sm text-muted-foreground text-center">
-                  Bruno Silva - Sporting CP
-                </p>
-                <p className="text-lg font-bold text-center text-primary mt-1">
-                  Pontuação Moneyball: 8.4
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* Quick Actions */}
+        {/* Recent Activity */}
         <Card>
           <CardHeader>
-            <CardTitle>Ações Rápidas</CardTitle>
+            <CardTitle className="flex items-center gap-2">
+              <UploadCloud className="h-5 w-5 text-primary" />
+              Atividade Recente de Upload
+            </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <Button variant="outline" className="h-16 flex flex-col gap-2">
-                <Upload className="h-5 w-5" />
-                <span>Importar Novos Dados</span>
-              </Button>
-              <Button variant="outline" className="h-16 flex flex-col gap-2">
-                <TrendingUp className="h-5 w-5" />
-                <span>Gerar Relatório</span>
-              </Button>
-              <Button variant="outline" className="h-16 flex flex-col gap-2">
-                <Zap className="h-5 w-5" />
-                <span>Análise com IA</span>
-              </Button>
-            </div>
+            {mockUploadActivities.length > 0 ? (
+              <ul className="space-y-2">
+                {mockUploadActivities.map(activity => (
+                  <li key={activity.id} className="flex items-center justify-between text-sm">
+                    <span>{activity.fileName}</span>
+                    <span className={`font-medium ${activity.status === "success" ? "text-green-500" : "text-red-500"}`}>
+                      {activity.status === "success" ? "Sucesso" : "Falha"}
+                    </span>
+                    <span className="text-muted-foreground">{activity.date}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-muted-foreground">Nenhuma atividade de upload recente.</p>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Notifications */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Bell className="h-5 w-5 text-primary" />
+              Notificações
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            <p className="text-muted-foreground">Clique no botão para simular uma notificação.</p>
+            <Button onClick={triggerNotification} className="w-fit">
+              Disparar Notificação de Teste
+            </Button>
+          </CardContent>
+        </Card>
+
+        {/* Theme Switcher */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              Personalização
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            <p className="text-muted-foreground">Alterne entre o tema claro e escuro.</p>
+            <Button onClick={toggleTheme} className="w-fit">
+              Alternar Tema ({theme === "light" ? "Escuro" : "Claro"})
+            </Button>
           </CardContent>
         </Card>
       </div>
