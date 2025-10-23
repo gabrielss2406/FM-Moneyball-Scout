@@ -4,6 +4,7 @@ import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Filter, X } from "lucide-react";
 import { usePlayerStore } from "@/store/playerStore";
 import { Filters } from "@/types/store";
@@ -61,13 +62,13 @@ export function PlayerFilters() {
         <Separator />
 
         {/* Salary Range */}
-        {/* <div className="space-y-3">
+        <div className="space-y-3">
           <Label>Salário Mensal</Label>
           <div className="px-2">
             <Slider
               value={[filters.min_salary, filters.max_salary]}
               onValueChange={(value) => updateRangeFilter("min_salary", "max_salary", value)}
-              max={500000}
+              max={1000000}
               min={0}
               step={1000}
               className="w-full"
@@ -79,28 +80,28 @@ export function PlayerFilters() {
           </div>
         </div>
 
-        <Separator /> */}
+        <Separator />
 
         {/* Games Average */}
-        {/* <div className="space-y-3">
-          <Label>Média de Jogos</Label>
+        <div className="space-y-3">
+          <Label>Total de Jogos</Label>
           <div className="px-2">
             <Slider
-              value={[filters.min_games_avg, filters.max_games_avg]}
-              onValueChange={(value) => updateRangeFilter("min_games_avg", "max_games_avg", value)}
+              value={[filters.min_games, filters.max_games]}
+              onValueChange={(value) => updateRangeFilter("min_games", "max_games", value)}
               max={50}
               min={0}
               step={1}
               className="w-full"
             />
             <div className="flex justify-between text-xs text-muted-foreground mt-1">
-              <span>{filters.min_games_avg}</span>
-              <span>{filters.max_games_avg}</span>
+              <span>{filters.min_games}</span>
+              <span>{filters.max_games}</span>
             </div>
           </div>
         </div>
 
-        <Separator /> */}
+        <Separator />
 
         {/* Average Rating */}
         <div className="space-y-3">
@@ -145,23 +146,21 @@ export function PlayerFilters() {
         <Separator />
 
         {/* Contract End Date */}
-        {/* <div className="space-y-3">
+        <div className="space-y-3">
           <Label>Fim do Contrato</Label>
-          <div className="flex gap-2">
-            <Input
-              type="date"
-              value={filters.contract_end_after || ''}
-              onChange={(e) => updateFilter("contract_end_after", e.target.value)}
+          <div className="flex flex-col gap-2">
+            <DatePicker
+              value={filters.contract_range_start}
+              onChange={(value) => updateFilter("contract_range_start", value)}
               placeholder="Depois de"
             />
-            <Input
-              type="date"
-              value={filters.contract_end_before || ''}
-              onChange={(e) => updateFilter("contract_end_before", e.target.value)}
+            <DatePicker
+              value={filters.contract_range_end}
+              onChange={(value) => updateFilter("contract_range_end", value)}
               placeholder="Antes de"
             />
           </div>
-        </div> */}
+        </div>
       </CardContent>
       <CardFooter>
         <Button onClick={applyFilters} className="w-full">
