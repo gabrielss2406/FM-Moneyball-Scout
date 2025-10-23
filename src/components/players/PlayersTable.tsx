@@ -166,6 +166,7 @@ export function PlayersTable<TData extends Record<string, unknown> & { id: strin
   const [isResetDialogOpen, setIsResetDialogOpen] = useState(false);
   const [isSaveDialogOpen, setIsSaveDialogOpen] = useState(false);
   const [editingPosition, setEditingPosition] = useState<{[key: string]: string}>({});
+  const [lastSelectedPlayerId, setLastSelectedPlayerId] = useState<string | null>(null);
   const { toast } = useToast();
   const { selectedPlayers, setSelectedPlayers, hidePlayers } = usePlayerStore();
 
@@ -289,12 +290,35 @@ export function PlayersTable<TData extends Record<string, unknown> & { id: strin
     }
   };
 
-  const handleSelectRow = (id: string, checked: boolean) => {
-    if (checked) {
-      setSelectedPlayers([...selectedPlayers, id]);
+  const handleSelectRow = (id: string, checked: boolean, event: React.MouseEvent) => {
+    if (event.shiftKey && lastSelectedPlayerId) {
+      const lastIndex = filteredData.findIndex(player => player.id === lastSelectedPlayerId);
+      const currentIndex = filteredData.findIndex(player => player.id === id);
+
+      if (lastIndex === -1 || currentIndex === -1) {
+        // Fallback to single selection if lastSelectedPlayerId is not found
+        setSelectedPlayers(checked ? [...selectedPlayers, id] : selectedPlayers.filter(playerId => playerId !== id));
+        setLastSelectedPlayerId(id);
+        return;
+      }
+
+      const start = Math.min(lastIndex, currentIndex);
+      const end = Math.max(lastIndex, currentIndex);
+
+      const playersInRange = filteredData.slice(start, end + 1).map(player => player.id);
+
+      let newSelectedPlayers = [...selectedPlayers];
+      if (checked) {
+        newSelectedPlayers = Array.from(new Set([...newSelectedPlayers, ...playersInRange]));
+      } else {
+        newSelectedPlayers = newSelectedPlayers.filter(playerId => !playersInRange.includes(playerId));
+      }
+      setSelectedPlayers(newSelectedPlayers);
     } else {
-      setSelectedPlayers(selectedPlayers.filter(playerId => playerId !== id));
+      // Normal single selection
+      setSelectedPlayers(checked ? [...selectedPlayers, id] : selectedPlayers.filter(playerId => playerId !== id));
     }
+    setLastSelectedPlayerId(id);
   };
 
   return (
@@ -577,16 +601,19 @@ export function PlayersTable<TData extends Record<string, unknown> & { id: strin
                   )}
                   {filteredData.map((row) => (
                     <TableRow key={row.id} className="cursor-pointer">
-                      <TableCell>
+                      <TableCell onClick={(event) => handleSelectRow(row.id, !selectedPlayers.includes(row.id), event)}>
                         <div className="flex items-center space-x-2">
                           <Checkbox
                             checked={selectedPlayers.includes(row.id)}
-                            onCheckedChange={(checked) => handleSelectRow(row.id, !!checked)}
+                            onCheckedChange={() => {}}
                           />
                           <Button
                             variant="ghost"
                             size="icon"
-                            onClick={() => onHidePlayer(row.id)}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onHidePlayer(row.id);
+                            }}
                           >
                             <EyeOff className="h-4 w-4" />
                           </Button>

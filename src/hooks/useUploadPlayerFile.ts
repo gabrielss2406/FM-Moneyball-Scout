@@ -6,6 +6,8 @@ import { UploadFile } from '@/types/components/upload';
 import { UploadVariables } from '@/types/hooks';
 import { useToast } from '../hooks/use-toast';
 
+const MAX_FILE_SIZE = 1 * 1024 * 1024; // 1MB
+
 export const useUploadPlayerFile = () => {
   const { toast } = useToast();
   const [files, setFiles] = useState<UploadFile[]>([]);
@@ -38,7 +40,28 @@ export const useUploadPlayerFile = () => {
   const handleFileSelection = useCallback((selectedFiles: File[]) => {
     if (!selectedFiles.length) return;
 
-    const newFiles: UploadFile[] = selectedFiles.map((file) => ({
+    const validFiles: File[] = [];
+    const oversizedFiles: File[] = [];
+
+    selectedFiles.forEach(file => {
+      if (file.size > MAX_FILE_SIZE) {
+        oversizedFiles.push(file);
+      } else {
+        validFiles.push(file);
+      }
+    });
+
+    if (oversizedFiles.length > 0) {
+      toast({
+        title: "Arquivo muito grande",
+        description: `Os seguintes arquivos excedem o limite de 1MB: ${oversizedFiles.map(file => file.name).join(", ")}`,
+        variant: "destructive",
+      });
+    }
+
+    if (validFiles.length === 0) return;
+
+    const newFiles: UploadFile[] = validFiles.map((file) => ({
       id: Math.random().toString(36).substr(2, 9),
       file,
       name: file.name,
@@ -47,7 +70,7 @@ export const useUploadPlayerFile = () => {
     }));
 
     setFiles((prevFiles) => [...prevFiles, ...newFiles]);
-  }, []);
+  }, [toast]);
 
   const handleUpload = (fileToUpload: UploadFile) => {
     const validationResult = uploadSchema.safeParse(fileToUpload);

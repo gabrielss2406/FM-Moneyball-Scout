@@ -97,7 +97,7 @@ export const UploadZone = forwardRef((props, ref) => {
             className="hidden"
           />
           <p className="text-xs text-muted-foreground mt-3">
-            Suporta: Exportações HTML do Football Manager
+            Suporta: Exportações HTML do Football Manager de até 1MB
           </p>
         </CardContent>
       </Card>
