@@ -13,10 +13,10 @@ export interface Filters {
   max_age: number;
   min_salary?: number;
   max_salary?: number;
-  min_games_avg?: number;
-  max_games_avg?: number;
-  contract_end_before?: string;
-  contract_end_after?: string;
+  min_games?: number;
+  max_games?: number;
+  contract_range_end?: string;
+  contract_range_start?: string;
   min_avg_rating: number;
   max_avg_rating: number;
   min_height: number;
