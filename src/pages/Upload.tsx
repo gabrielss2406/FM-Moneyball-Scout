@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { FileText, Calendar, Users, Zap, Check, X } from "lucide-react";
 import { useViews } from "@/hooks/useViews";
+import { useEditView } from "@/hooks/useEditView";
+import { useDeleteView } from "@/hooks/useDeleteView";
 import { POSITIONS } from "@/lib/constants";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { useRef, useEffect, useState } from "react";
@@ -13,6 +15,8 @@ import { useLocation } from "react-router-dom";
 
 const Upload = () => {
   const { data: views, isLoading, isError, error } = useViews();
+  const { mutate: editViewMutation } = useEditView();
+  const { mutate: deleteViewMutation } = useDeleteView();
   const [editingViewId, setEditingViewId] = useState<string | null>(null);
   const [editedViewName, setEditedViewName] = useState<string>("");
   const location = useLocation();
@@ -30,8 +34,7 @@ const Upload = () => {
   };
 
   const handleDelete = (viewId: string) => {
-    console.log(`Mock: Deleting view with ID: ${viewId}`);
-    // Here you would typically call your API to delete the view
+    deleteViewMutation(viewId);
   };
 
   const handleEdit = (viewId: string, currentName: string) => {
@@ -39,9 +42,8 @@ const Upload = () => {
     setEditedViewName(currentName);
   };
 
-  const handleConfirmEdit = (viewId: string) => {
-    console.log(`Mock: Updating view ID: ${viewId} with new name: ${editedViewName}`);
-    // Here you would typically call your API to update the view name
+  const handleConfirmEdit = (view: any) => {
+    editViewMutation({ ...view, name: editedViewName });
     setEditingViewId(null);
     setEditedViewName("");
   };
@@ -129,7 +131,7 @@ const Upload = () => {
                     </Button>
                     {editingViewId === view.id ? (
                       <>
-                        <Button size="sm" onClick={() => handleConfirmEdit(view.id)}>
+                        <Button size="sm" onClick={() => handleConfirmEdit(view)}>
                           <Check className="h-4 w-4" />
                           Confirmar
                         </Button>
