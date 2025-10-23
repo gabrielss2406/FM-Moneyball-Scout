@@ -106,28 +106,28 @@ export const Analysis = () => {
   useEffect(() => {
     if (!selectedViewId) return;
 
-    const savedColumnVisibility = localStorage.getItem(`columnVisibility_${selectedViewId}`);
-    if (savedColumnVisibility) {
-      setColumnVisibility(JSON.parse(savedColumnVisibility));
-    } else {
-      setColumnVisibility(
-        columns.reduce((acc, column) => ({ ...acc, [column.id]: true }), {})
-      );
-    }
-
-    const savedOrderedColumns = localStorage.getItem(`orderedColumns_${selectedViewId}`);
-    if (savedOrderedColumns) {
-      setOrderedColumns(JSON.parse(savedOrderedColumns));
-    } else {
-      setOrderedColumns(columns);
-    }
-
-    const savedHiddenPlayerIds = localStorage.getItem(`hiddenPlayerIds_${selectedViewId}`);
-    if (savedHiddenPlayerIds) {
-      setLocalHiddenPlayerIds(new Set(JSON.parse(savedHiddenPlayerIds)));
-    }
-
     if (!filtersInitialized) {
+      const savedColumnVisibility = localStorage.getItem(`columnVisibility_${selectedViewId}`);
+      if (savedColumnVisibility) {
+        setColumnVisibility(JSON.parse(savedColumnVisibility));
+      } else {
+        setColumnVisibility(
+          columns.reduce((acc, column) => ({ ...acc, [column.id]: true }), {})
+        );
+      }
+
+      const savedOrderedColumns = localStorage.getItem(`orderedColumns_${selectedViewId}`);
+      if (savedOrderedColumns) {
+        setOrderedColumns(JSON.parse(savedOrderedColumns));
+      } else {
+        setOrderedColumns(columns);
+      }
+
+      const savedHiddenPlayerIds = localStorage.getItem(`hiddenPlayerIds_${selectedViewId}`);
+      if (savedHiddenPlayerIds) {
+        setLocalHiddenPlayerIds(new Set(JSON.parse(savedHiddenPlayerIds)));
+      }
+
       const savedFilters = localStorage.getItem(`appliedFilters_${selectedViewId}`);
       if (savedFilters) {
         const parsedFilters = JSON.parse(savedFilters);
