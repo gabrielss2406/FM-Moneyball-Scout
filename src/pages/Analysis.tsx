@@ -48,12 +48,28 @@ export const Analysis = () => {
     const sortableItems = [...filteredPlayers];
     if (sortConfig !== null) {
       sortableItems.sort((a, b) => {
-        if (a[sortConfig.key] < b[sortConfig.key]) {
-          return sortConfig.direction === 'ascending' ? -1 : 1;
+        const aValue = a[sortConfig.key];
+        const bValue = b[sortConfig.key];
+
+        if (aValue === null || aValue === undefined) return 1;
+        if (bValue === null || bValue === undefined) return -1;
+
+        if (typeof aValue === 'number' && typeof bValue === 'number') {
+          return sortConfig.direction === 'ascending' ? aValue - bValue : bValue - aValue;
         }
-        if (a[sortConfig.key] > b[sortConfig.key]) {
-          return sortConfig.direction === 'ascending' ? 1 : -1;
+
+        if (typeof aValue === 'string' && typeof bValue === 'string') {
+          return sortConfig.direction === 'ascending'
+            ? aValue.localeCompare(bValue, 'pt-BR', { sensitivity: 'base' })
+            : bValue.localeCompare(aValue, 'pt-BR', { sensitivity: 'base' });
         }
+        
+        // Fallback for other types
+        const aStr = String(aValue).toLowerCase();
+        const bStr = String(bValue).toLowerCase();
+
+        if (aStr < bStr) return sortConfig.direction === 'ascending' ? -1 : 1;
+        if (aStr > bStr) return sortConfig.direction === 'ascending' ? 1 : -1;
         return 0;
       });
     }
