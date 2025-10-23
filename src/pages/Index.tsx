@@ -10,32 +10,40 @@ import { useState, useEffect } from "react";
 import { useToast } from "@/components/ui/use-toast";
 import { useNavigate } from "react-router-dom";
 
-interface UploadActivity {
-  id: string;
-  fileName: string;
-  date: string;
-  status: "success" | "failed";
-}
-
-const mockUploadActivities: UploadActivity[] = [
-  { id: "1", fileName: "players_2023_01.html", date: "2023-10-20 10:00", status: "success" },
-  { id: "2", fileName: "players_2023_02.html", date: "2023-10-20 11:30", status: "failed" },
-  { id: "3", fileName: "players_2023_03.html", date: "2023-10-21 09:00", status: "success" },
-  { id: "4", fileName: "players_2023_04.html", date: "2023-10-21 14:00", status: "success" },
-];
+import { useViews } from "@/hooks/useViews";
 
 const Index = () => {
   const { toast } = useToast();
-
-  const triggerNotification = () => {
-    toast({
-      title: "Novos Jogadores Adicionados!",
-      description: "25 novos jogadores foram adicionados à sua visão 'Wonderkids'.",
-      duration: 5000,
-    });
-  };
-
+  const { data: views, isLoading } = useViews();
   const navigate = useNavigate();
+
+  const colors = [
+    "text-red-500",
+    "text-orange-500",
+    "text-amber-500",
+    "text-yellow-500",
+    "text-lime-500",
+    "text-green-500",
+    "text-emerald-500",
+    "text-teal-500",
+    "text-cyan-500",
+    "text-sky-500",
+    "text-blue-500",
+    "text-indigo-500",
+    "text-violet-500",
+    "text-purple-500",
+    "text-fuchsia-500",
+    "text-pink-500",
+    "text-rose-500",
+  ];
+
+  const getStatusColor = (status: string) => {
+    if (!status) return "text-gray-500";
+    const firstLetter = status.charAt(0).toLowerCase();
+    const charCode = firstLetter.charCodeAt(0) - 97; // 'a' char code
+    const colorIndex = charCode % colors.length;
+    return colors[colorIndex];
+  };
 
   const handleUploadClick = () => {
     navigate('/upload', { state: { openFileDialog: true } });
@@ -62,7 +70,7 @@ const Index = () => {
                 <Upload className="h-4 w-4 mr-2" />
                 Enviar Dados do FM
               </Button>
-              <Button variant="outline">
+              <Button variant="outline" onClick={() => navigate('/analysis')}>
                 <Zap className="h-4 w-4 mr-2" />
                 Executar Análise com IA
               </Button>
@@ -80,37 +88,29 @@ const Index = () => {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            {mockUploadActivities.length > 0 ? (
+            {isLoading ? (
+              <p className="text-muted-foreground">Carregando atividades...</p>
+            ) : views && views.length > 0 ? (
               <ul className="space-y-2">
-                {mockUploadActivities.map(activity => (
-                  <li key={activity.id} className="flex items-center justify-between text-sm">
-                    <span>{activity.fileName}</span>
-                    <span className={`font-medium ${activity.status === "success" ? "text-green-500" : "text-red-500"}`}>
-                      {activity.status === "success" ? "Sucesso" : "Falha"}
+                {views.slice(0, 4).map(view => (
+                  <li key={view.id} className="flex items-center justify-between text-sm">
+                    <span>{view.name}</span>
+                    <span className={`font-medium ${getStatusColor(view.status)}`}>
+                      {view.status}
                     </span>
-                    <span className="text-muted-foreground">{activity.date}</span>
+                    <span className="text-muted-foreground">
+                      {new Date(view.lastUpdated).toLocaleDateString('pt-BR', {
+                        day: '2-digit',
+                        month: '2-digit',
+                        year: 'numeric',
+                      })}
+                    </span>
                   </li>
                 ))}
               </ul>
             ) : (
               <p className="text-muted-foreground">Nenhuma atividade de upload recente.</p>
             )}
-          </CardContent>
-        </Card>
-
-        {/* Notifications */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Bell className="h-5 w-5 text-primary" />
-              Notificações
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-4">
-            <p className="text-muted-foreground">Clique no botão para simular uma notificação.</p>
-            <Button onClick={triggerNotification} className="w-fit">
-              Disparar Notificação de Teste
-            </Button>
           </CardContent>
         </Card>
       </div>
