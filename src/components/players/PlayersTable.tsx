@@ -568,6 +568,13 @@ export function PlayersTable<TData extends Record<string, unknown> & { id: strin
                   </TableRow>
                 </TableHeader>
                 <TableBody>
+                  {filteredData.length === 0 && (
+                    <TableRow>
+                      <TableCell colSpan={visibleColumns.length + 1} className="h-24 text-muted-foreground">
+                        Nenhum jogador encontrado
+                      </TableCell>
+                    </TableRow>
+                  )}
                   {filteredData.map((row) => (
                     <TableRow key={row.id} className="cursor-pointer">
                       <TableCell>

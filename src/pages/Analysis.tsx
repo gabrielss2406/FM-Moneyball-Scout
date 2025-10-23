@@ -268,7 +268,7 @@ export const Analysis = () => {
                 <Spinner className="h-8 w-8" />
               </div>
             )}
-            {showTable && viewDetails && playersWithId.length > 0 && (
+            {showTable && viewDetails && (
               <div>
                 <h2 className="text-2xl font-bold mb-4">Tabela de Jogadores:</h2>
                 <PlayersTable
@@ -285,11 +285,6 @@ export const Analysis = () => {
                   requestSort={requestSort}
                   sortConfig={sortConfig}
                 />
-              </div>
-            )}
-            {showTable && playersWithId.length === 0 && !isFetchingViewDetails && !isLoadingViewDetails && (
-              <div className="text-center py-8 text-muted-foreground">
-                Nenhum dado disponível para esta view.
               </div>
             )}
           </div>
