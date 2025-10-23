@@ -10,9 +10,9 @@ export const useThemeStore = create<ThemeState>((set) => ({
   theme: (() => {
     if (typeof window !== 'undefined') {
       const savedTheme = localStorage.getItem('theme');
-      return (savedTheme === 'light' || savedTheme === 'dark') ? savedTheme : 'light';
+      return (savedTheme === 'light' || savedTheme === 'dark') ? savedTheme : 'dark';
     }
-    return 'light';
+    return 'dark';
   })(),
   toggleTheme: () => set((state) => {
     const newTheme = state.theme === 'light' ? 'dark' : 'light';
