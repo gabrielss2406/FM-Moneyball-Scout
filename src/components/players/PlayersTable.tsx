@@ -33,13 +33,13 @@ const getColorForValue = (value: number, min: number, max: number): React.CSSPro
 };
 
 // Componente separado para cada item da coluna
-function ColumnMenuItem<TData>({ 
-  column, 
-  orderedColumns, 
-  columnVisibility, 
-  setColumnVisibility, 
-  handleMoveColumn, 
-  handleOrderChange 
+function ColumnMenuItem<TData>({
+  column,
+  orderedColumns,
+  columnVisibility,
+  setColumnVisibility,
+  handleMoveColumn,
+  handleOrderChange
 }: {
   column: ColumnDef<TData>;
   orderedColumns: ColumnDef<TData>[];
@@ -165,7 +165,7 @@ export function PlayersTable<TData extends Record<string, unknown> & { id: strin
   const [isFullScreen, setIsFullScreen] = useState(false);
   const [isResetDialogOpen, setIsResetDialogOpen] = useState(false);
   const [isSaveDialogOpen, setIsSaveDialogOpen] = useState(false);
-  const [editingPosition, setEditingPosition] = useState<{[key: string]: string}>({});
+  const [editingPosition, setEditingPosition] = useState<{ [key: string]: string }>({});
   const [lastSelectedPlayerId, setLastSelectedPlayerId] = useState<string | null>(null);
   const { toast } = useToast();
   const { selectedPlayers, setSelectedPlayers, hidePlayers, showAllPlayers } = usePlayerStore();
@@ -180,13 +180,13 @@ export function PlayersTable<TData extends Record<string, unknown> & { id: strin
 
   const columnStats = useMemo(() => {
     const stats: Record<string, { min: number; max: number; avg: number }> = {};
-    
+
     columns.forEach(col => {
       if (col.isNumeric) {
         const values = data
           .map(row => row[col.accessorKey as string])
           .filter(value => typeof value === 'number' && !isNaN(value)) as number[];
-        
+
         if (values.length > 0) {
           const min = Math.min(...values);
           const max = Math.max(...values);
@@ -216,8 +216,8 @@ export function PlayersTable<TData extends Record<string, unknown> & { id: strin
 
     dataToExport.forEach(row => {
       const rowData = visibleColumns.map(col => {
-        const value = col.cell 
-          ? col.cell({ row, getValue: (key) => row[key] }) 
+        const value = col.cell
+          ? col.cell({ row, getValue: (key) => row[key] })
           : row[col.accessorKey] == null ? '' : String(row[col.accessorKey]);
         return value;
       });
@@ -232,7 +232,7 @@ export function PlayersTable<TData extends Record<string, unknown> & { id: strin
     const blob = new Blob([buffer], {
       type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
     });
-    
+
     const url = window.URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
@@ -269,16 +269,16 @@ export function PlayersTable<TData extends Record<string, unknown> & { id: strin
     // Validar e ajustar a posição
     const position = Math.max(1, Math.min(newPosition, orderedColumns.length));
     const targetIndex = position - 1;
-    
+
     const currentIndex = orderedColumns.findIndex(col => col.id === columnId);
-    
+
     if (currentIndex === targetIndex) return;
 
     // Criar nova ordem movendo a coluna para a posição desejada
     const newOrder = [...orderedColumns];
     const [removed] = newOrder.splice(currentIndex, 1);
     newOrder.splice(targetIndex, 0, removed);
-    
+
     setOrderedColumns(newOrder);
   };
 
@@ -326,8 +326,8 @@ export function PlayersTable<TData extends Record<string, unknown> & { id: strin
     <div className={cn("grid grid-cols-1 lg:grid-cols-4 gap-6", isFullScreen && "fixed inset-0 z-50 bg-background p-4 lg:grid-cols-1")}>
       <div className={cn("lg:col-span-3", "lg:col-span-4", isFullScreen && "lg:col-span-1 w-full h-full")}>
         <Card className={cn(isFullScreen && "h-full")}>
-          <CardHeader>
-            <div className="flex items-center justify-between">
+          <CardHeader className="space-y-4">
+            <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
               <CardTitle className="flex items-center gap-2">
                 <Star className="h-5 w-5 text-primary" />
                 Análise de Jogadores
@@ -335,127 +335,127 @@ export function PlayersTable<TData extends Record<string, unknown> & { id: strin
                   {filteredData.length} jogadores
                 </Badge>
               </CardTitle>
-              <div className="flex items-center gap-2">
-                {selectedPlayers.length > 0 && (
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="outline" size="sm">
-                        Ações em Lote ({selectedPlayers.length})
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem onClick={() => hidePlayers(selectedPlayers)}>
-                        <EyeOff className="h-4 w-4 mr-2" />
-                        Ocultar Selecionados
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onClick={() => handleExportToXLSX(filteredData.filter(row => selectedPlayers.includes(row.id)))}>
-                        <Download className="h-4 w-4 mr-2" />
-                        Exportar Selecionados
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                )}
-
-                <AlertDialog open={isResetDialogOpen} onOpenChange={setIsResetDialogOpen}>
-                  <AlertDialogTrigger asChild>
-                    <Button variant="outline" size="sm">
-                      <RotateCcw className="h-4 w-4 mr-2" />
-                      Resetar
-                    </Button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>Você tem certeza?</AlertDialogTitle>
-                      <AlertDialogDescription>
-                        Isso irá resetar a ordem, a visibilidade das colunas e os jogadores ocultos para o padrão.
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                      <AlertDialogAction onClick={handleResetClick}>Confirmar</AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
-
-                <AlertDialog open={isSaveDialogOpen} onOpenChange={setIsSaveDialogOpen}>
-                  <AlertDialogTrigger asChild>
-                    <Button variant="outline" size="sm">
-                      <Save className="h-4 w-4 mr-2" />
-                      Salvar
-                    </Button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>Salvar Tabela?</AlertDialogTitle>
-                      <AlertDialogDescription>
-                        Isso irá todas as linhas, ordenações e filtros dessa tabela.
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                      <AlertDialogAction onClick={handleSaveClick}>Salvar</AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
-
-                <Button variant="outline" size="sm" onClick={() => handleExportToXLSX()}>
-                  <Download className="h-4 w-4 mr-2" />
-                  Exportar
-                </Button>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="outline" size="sm" className="ml-auto">
-                      Colunas
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-[550px]">
-                    <DropdownMenuLabel>Alternar Colunas</DropdownMenuLabel>
-                    <DropdownMenuSeparator />
-                    <div className="px-2 py-1" onPointerDown={(e) => e.stopPropagation()}>
-                      <Input
-                        placeholder="Buscar colunas..."
-                        value={columnSearchTerm}
-                        onChange={(e) => {
-                          e.stopPropagation();
-                          setColumnSearchTerm(e.target.value);
-                        }}
-                        onKeyDown={(e) => e.stopPropagation()}
-                        onClick={(e) => e.stopPropagation()}
-                        onFocus={(e) => e.stopPropagation()}
-                        onPointerDown={(e) => e.stopPropagation()}
-                        className="h-8"
-                      />
-                    </div>
-                    <DropdownMenuSeparator />
-                    <ScrollArea className="h-[250px]">
-                      {filteredColumns.map((column) => (
-                        <ColumnMenuItem
-                          key={column.id}
-                          column={column}
-                          orderedColumns={orderedColumns}
-                          columnVisibility={columnVisibility}
-                          setColumnVisibility={setColumnVisibility}
-                          handleMoveColumn={handleMoveColumn}
-                          handleOrderChange={handleOrderChange}
-                        />
-                      ))}
-                    </ScrollArea>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-                <Button variant="outline" size="sm" onClick={() => setIsFullScreen(!isFullScreen)}>
-                  {isFullScreen ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />}
-                </Button>
+              <div className="relative w-full md:max-w-sm">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="Procurar jogadores..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="pl-10"
+                />
               </div>
             </div>
+            <div className="flex items-center flex-wrap gap-2">
+              <AlertDialog open={isResetDialogOpen} onOpenChange={setIsResetDialogOpen}>
+                <AlertDialogTrigger asChild>
+                  <Button variant="outline" size="sm">
+                    <RotateCcw className="h-4 w-4 mr-2" />
+                    Resetar
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Você tem certeza?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      Isso irá resetar a ordem, a visibilidade das colunas e os jogadores ocultos para o padrão.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                    <AlertDialogAction onClick={handleResetClick}>Confirmar</AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
 
-            <div className="relative max-w-sm">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                placeholder="Procurar jogadores..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10"
-              />
+              <AlertDialog open={isSaveDialogOpen} onOpenChange={setIsSaveDialogOpen}>
+                <AlertDialogTrigger asChild>
+                  <Button variant="outline" size="sm">
+                    <Save className="h-4 w-4 mr-2" />
+                    Salvar
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Salvar Tabela?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      Isso irá todas as linhas, ordenações e filtros dessa tabela.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                    <AlertDialogAction onClick={handleSaveClick}>Salvar</AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
+
+              <Button variant="outline" size="sm" onClick={() => handleExportToXLSX()}>
+                <Download className="h-4 w-4 mr-2" />
+                Exportar
+              </Button>
+
+              {selectedPlayers.length > 0 && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="outline" size="sm">
+                      Ações em Lote ({selectedPlayers.length})
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem onClick={() => hidePlayers(selectedPlayers)}>
+                      <EyeOff className="h-4 w-4 mr-2" />
+                      Ocultar Selecionados
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => handleExportToXLSX(filteredData.filter(row => selectedPlayers.includes(row.id)))}>
+                      <Download className="h-4 w-4 mr-2" />
+                      Exportar Selecionados
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )}
+              <div className="flex-grow" />
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="sm">
+                    Colunas
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-[550px]">
+                  <DropdownMenuLabel>Alternar Colunas</DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <div className="px-2 py-1" onPointerDown={(e) => e.stopPropagation()}>
+                    <Input
+                      placeholder="Buscar colunas..."
+                      value={columnSearchTerm}
+                      onChange={(e) => {
+                        e.stopPropagation();
+                        setColumnSearchTerm(e.target.value);
+                      }}
+                      onKeyDown={(e) => e.stopPropagation()}
+                      onClick={(e) => e.stopPropagation()}
+                      onFocus={(e) => e.stopPropagation()}
+                      onPointerDown={(e) => e.stopPropagation()}
+                      className="h-8"
+                    />
+                  </div>
+                  <DropdownMenuSeparator />
+                  <ScrollArea className="h-[250px]">
+                    {filteredColumns.map((column) => (
+                      <ColumnMenuItem
+                        key={column.id}
+                        column={column}
+                        orderedColumns={orderedColumns}
+                        columnVisibility={columnVisibility}
+                        setColumnVisibility={setColumnVisibility}
+                        handleMoveColumn={handleMoveColumn}
+                        handleOrderChange={handleOrderChange}
+                      />
+                    ))}
+                  </ScrollArea>
+                </DropdownMenuContent>
+              </DropdownMenu>
+              <Button variant="outline" size="sm" onClick={() => setIsFullScreen(!isFullScreen)}>
+                {isFullScreen ? <Minimize className="h-4 w-4" /> : <Maximize className="h-4 w-4" />}
+              </Button>
             </div>
           </CardHeader>
 
@@ -466,7 +466,7 @@ export function PlayersTable<TData extends Record<string, unknown> & { id: strin
                   <TableRow>
                     <TableHead>
                       <div className="flex items-center space-x-2">
-                        <Checkbox 
+                        <Checkbox
                           checked={selectedPlayers.length === filteredData.length && filteredData.length > 0}
                           onCheckedChange={handleSelectAll}
                         />
@@ -474,7 +474,7 @@ export function PlayersTable<TData extends Record<string, unknown> & { id: strin
                       </div>
                     </TableHead>
                     {visibleColumns.map((column) => (
-                      <TableHead 
+                      <TableHead
                         key={column.id}
                         onClick={() => requestSort(column.accessorKey as string)}
                         className="cursor-pointer"
@@ -519,7 +519,7 @@ export function PlayersTable<TData extends Record<string, unknown> & { id: strin
                                         handleOrderChange(column.id, value);
                                       }
                                       setEditingPosition(prev => {
-                                        const newState = {...prev};
+                                        const newState = { ...prev };
                                         delete newState[column.id];
                                         return newState;
                                       });
@@ -538,7 +538,7 @@ export function PlayersTable<TData extends Record<string, unknown> & { id: strin
                                     onFocus={(e) => e.stopPropagation()}
                                     onClick={(e) => e.stopPropagation()}
                                     className="w-16 h-8 px-2 text-sm font-medium border rounded-md text-center bg-background hover:bg-accent focus:outline-none focus:ring-2 focus:ring-primary transition-colors [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-                                />
+                                  />
                                 </div>
                                 <div className="flex gap-2">
                                   <Button
@@ -606,7 +606,7 @@ export function PlayersTable<TData extends Record<string, unknown> & { id: strin
                         <div className="flex items-center space-x-2">
                           <Checkbox
                             checked={selectedPlayers.includes(row.id)}
-                            onCheckedChange={() => {}}
+                            onCheckedChange={() => { }}
                           />
                           <Button
                             variant="ghost"
