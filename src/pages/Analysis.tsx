@@ -101,43 +101,71 @@ export const Analysis = () => {
 
   useEffect(() => {
     setFiltersInitialized(false);
-  }, [selectedViewId, setFiltersInitialized]);
+  }, [selectedViewId]);
 
   useEffect(() => {
-    if (!selectedViewId) return;
+    if (!selectedViewId || filtersInitialized || columns.length === 0) return;
 
-    if (!filtersInitialized) {
-      const savedColumnVisibility = localStorage.getItem(`columnVisibility_${selectedViewId}`);
-      if (savedColumnVisibility) {
-        setColumnVisibility(JSON.parse(savedColumnVisibility));
+    const savedColumnVisibility = localStorage.getItem(`columnVisibility_${selectedViewId}`);
+    if (savedColumnVisibility) {
+      const saved = JSON.parse(savedColumnVisibility);
+      // Verificar se as colunas salvas correspondem às colunas atuais
+      const currentColumnIds = columns.map(col => col.id);
+      const savedColumnIds = Object.keys(saved);
+      const isValid = currentColumnIds.every(id => savedColumnIds.includes(id));
+      
+      if (isValid) {
+        setColumnVisibility(saved);
       } else {
         setColumnVisibility(
           columns.reduce((acc, column) => ({ ...acc, [column.id]: true }), {})
         );
       }
+    } else {
+      setColumnVisibility(
+        columns.reduce((acc, column) => ({ ...acc, [column.id]: true }), {})
+      );
+    }
 
-      const savedOrderedColumns = localStorage.getItem(`orderedColumns_${selectedViewId}`);
-      if (savedOrderedColumns) {
-        setOrderedColumns(JSON.parse(savedOrderedColumns));
+    const savedOrderedColumns = localStorage.getItem(`orderedColumns_${selectedViewId}`);
+    if (savedOrderedColumns) {
+      const saved = JSON.parse(savedOrderedColumns);
+      // Verificar se as colunas salvas correspondem às colunas atuais
+      const currentColumnIds = columns.map(col => col.id);
+      const savedColumnIds = saved.map((col: any) => col.id);
+      const isValid = currentColumnIds.length === savedColumnIds.length && 
+                     currentColumnIds.every((id: string) => savedColumnIds.includes(id));
+      
+      if (isValid) {
+        setOrderedColumns(saved);
       } else {
         setOrderedColumns(columns);
       }
-
-      const savedHiddenPlayerIds = localStorage.getItem(`hiddenPlayerIds_${selectedViewId}`);
-      if (savedHiddenPlayerIds) {
-        setLocalHiddenPlayerIds(new Set(JSON.parse(savedHiddenPlayerIds)));
-      }
-
-      const savedFilters = localStorage.getItem(`appliedFilters_${selectedViewId}`);
-      if (savedFilters) {
-        const parsedFilters = JSON.parse(savedFilters);
-        setFilters(parsedFilters);
-        applyFilters();
-        setFiltersInitialized(true);
-      }
+    } else {
+      setOrderedColumns(columns);
     }
 
-  }, [selectedViewId, columns, filtersInitialized, setFilters, applyFilters, setFiltersInitialized]);
+    const savedHiddenPlayerIds = localStorage.getItem(`hiddenPlayerIds_${selectedViewId}`);
+    if (savedHiddenPlayerIds) {
+      setLocalHiddenPlayerIds(new Set(JSON.parse(savedHiddenPlayerIds)));
+    }
+
+    const savedFilters = localStorage.getItem(`appliedFilters_${selectedViewId}`);
+    if (savedFilters) {
+      const parsedFilters = JSON.parse(savedFilters);
+      setFilters(parsedFilters);
+      applyFilters();
+    }
+    
+    setFiltersInitialized(true);
+  }, [selectedViewId, columns, filtersInitialized, setFilters, applyFilters]);
+
+  // Mostrar tabela automaticamente quando os dados estiverem prontos
+  useEffect(() => {
+    if (viewDetails && playersWithId.length > 0 && selectedViewId) {
+      setShowTable(true);
+    }
+  }, [viewDetails, playersWithId.length, selectedViewId]);
 
   const handleMoveColumn = (columnId: string, direction: "left" | "right") => {
     setOrderedColumns(prevColumns => {
@@ -177,7 +205,7 @@ export const Analysis = () => {
   };
 
   const handleViewSelection = () => {
-    if (viewDetails) {
+    if (viewDetails && playersWithId.length > 0) {
       setShowTable(true);
     }
   };
@@ -235,12 +263,12 @@ export const Analysis = () => {
 
         <div className={cn("grid gap-6", isFiltersOpen ? "grid-cols-4" : "grid-cols-1")}>
           <div className={cn("col-span-3 relative", !isFiltersOpen && "col-span-1")}>
-            {isFetchingViewDetails && (
+            {(isFetchingViewDetails || isLoadingViewDetails) && (
               <div className="absolute inset-0 bg-background/50 flex items-center justify-center z-10">
                 <Spinner className="h-8 w-8" />
               </div>
             )}
-            {showTable && viewDetails && (
+            {showTable && viewDetails && playersWithId.length > 0 && (
               <div>
                 <h2 className="text-2xl font-bold mb-4">Tabela de Jogadores:</h2>
                 <PlayersTable
@@ -257,6 +285,11 @@ export const Analysis = () => {
                   requestSort={requestSort}
                   sortConfig={sortConfig}
                 />
+              </div>
+            )}
+            {showTable && playersWithId.length === 0 && !isFetchingViewDetails && !isLoadingViewDetails && (
+              <div className="text-center py-8 text-muted-foreground">
+                Nenhum dado disponível para esta view.
               </div>
             )}
           </div>
