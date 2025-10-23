@@ -1,19 +1,13 @@
 import { AppLayout } from "@/components/layout/AppLayout";
-import { StatsCard } from "@/components/dashboard/StatsCard";
-import { PlayersTable } from "@/components/players/PlayersTable";
-import { PlayerRadarChart } from "@/components/players/PlayerRadarChart";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Users, TrendingUp, Database, Award, Upload, Zap, Bell, UploadCloud } from "lucide-react";
+import { Upload, Zap, UploadCloud } from "lucide-react";
 import heroBg from "@/assets/hero-bg.jpg";
-import { useState, useEffect } from "react";
-import { useToast } from "@/components/ui/use-toast";
 import { useNavigate } from "react-router-dom";
-
 import { useViews } from "@/hooks/useViews";
+import { POSITIONS } from "@/lib/constants";
 
 const Index = () => {
-  const { toast } = useToast();
   const { data: views, isLoading } = useViews();
   const navigate = useNavigate();
 
@@ -43,6 +37,11 @@ const Index = () => {
     const charCode = firstLetter.charCodeAt(0) - 97; // 'a' char code
     const colorIndex = charCode % colors.length;
     return colors[colorIndex];
+  };
+
+  const getPositionLabel = (value: string) => {
+    const position = POSITIONS.find((pos) => pos.value === value);
+    return position ? position.label : value;
   };
 
   const handleUploadClick = () => {
@@ -92,17 +91,17 @@ const Index = () => {
               <p className="text-muted-foreground">Carregando atividades...</p>
             ) : views && views.length > 0 ? (
               <ul className="space-y-2">
-                {views.slice(0, 4).map(view => (
-                  <li key={view.id} className="flex items-center justify-between text-sm">
+                {views.slice(0, 4).map((view) => (
+                  <li key={view.id} className="grid grid-cols-3 items-center text-sm">
                     <span>{view.name}</span>
-                    <span className={`font-medium ${getStatusColor(view.status)}`}>
-                      {view.status}
+                    <span className={`font-medium justify-self-center ${getStatusColor(view.status)}`}>
+                      {getPositionLabel(view.status)}
                     </span>
-                    <span className="text-muted-foreground">
-                      {new Date(view.lastUpdated).toLocaleDateString('pt-BR', {
-                        day: '2-digit',
-                        month: '2-digit',
-                        year: 'numeric',
+                    <span className="text-muted-foreground justify-self-end">
+                      {new Date(view.lastUpdated).toLocaleDateString("pt-BR", {
+                        day: "2-digit",
+                        month: "2-digit",
+                        year: "numeric",
                       })}
                     </span>
                   </li>
