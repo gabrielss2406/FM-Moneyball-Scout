@@ -39,4 +39,5 @@ export interface PlayerStore {
   setFiltersInitialized: (initialized: boolean) => void;
   applyFilters: () => void;
   clearFilters: () => void;
+  showAllPlayers: () => void;
 }

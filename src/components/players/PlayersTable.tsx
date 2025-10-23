@@ -168,7 +168,7 @@ export function PlayersTable<TData extends Record<string, unknown> & { id: strin
   const [editingPosition, setEditingPosition] = useState<{[key: string]: string}>({});
   const [lastSelectedPlayerId, setLastSelectedPlayerId] = useState<string | null>(null);
   const { toast } = useToast();
-  const { selectedPlayers, setSelectedPlayers, hidePlayers } = usePlayerStore();
+  const { selectedPlayers, setSelectedPlayers, hidePlayers, showAllPlayers } = usePlayerStore();
 
   const filteredData = data.filter(item =>
     Object.values(item).some(value =>
@@ -243,9 +243,10 @@ export function PlayersTable<TData extends Record<string, unknown> & { id: strin
 
   const handleResetClick = () => {
     onResetColumns();
+    showAllPlayers();
     toast({
       title: "Formato Resetado",
-      description: "A ordem e visibilidade das colunas foram resetadas.",
+      description: "A ordem, visibilidade das colunas e jogadores ocultos foram resetados.",
     });
   };
 
@@ -366,7 +367,7 @@ export function PlayersTable<TData extends Record<string, unknown> & { id: strin
                     <AlertDialogHeader>
                       <AlertDialogTitle>Você tem certeza?</AlertDialogTitle>
                       <AlertDialogDescription>
-                        Isso irá resetar a ordem e a visibilidade das colunas para o padrão.
+                        Isso irá resetar a ordem, a visibilidade das colunas e os jogadores ocultos para o padrão.
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>

@@ -53,4 +53,5 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
   setFiltersInitialized: (initialized) => set({ filtersInitialized: initialized }),
   applyFilters: () => set(state => ({ appliedFilters: state.filters })),
   clearFilters: () => set({ filters: initialFilters, appliedFilters: defaultFilters }),
+  showAllPlayers: () => set({ hiddenPlayers: [] }),
 }));
