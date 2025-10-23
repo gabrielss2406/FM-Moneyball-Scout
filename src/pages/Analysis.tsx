@@ -23,6 +23,7 @@ export const Analysis = () => {
   const [localHiddenPlayerIds, setLocalHiddenPlayerIds] = useState<Set<string>>(new Set());
   const [sortConfig, setSortConfig] = useState<{ key: string; direction: 'ascending' | 'descending' } | null>(null);
   const [isFiltersOpen, setIsFiltersOpen] = useState(false);
+  const [filtersInitialized, setFiltersInitialized] = useState(false);
 
   const { appliedFilters, setFilters, applyFilters, hiddenPlayers: storeHiddenPlayerIds, hidePlayers } = usePlayerStore();
 
@@ -99,6 +100,10 @@ export const Analysis = () => {
   }, [playersWithId]);
 
   useEffect(() => {
+    setFiltersInitialized(false);
+  }, [selectedViewId, setFiltersInitialized]);
+
+  useEffect(() => {
     if (!selectedViewId) return;
 
     const savedColumnVisibility = localStorage.getItem(`columnVisibility_${selectedViewId}`);
@@ -122,13 +127,17 @@ export const Analysis = () => {
       setLocalHiddenPlayerIds(new Set(JSON.parse(savedHiddenPlayerIds)));
     }
 
-    const savedFilters = localStorage.getItem(`appliedFilters_${selectedViewId}`);
-    if (savedFilters) {
-      setFilters(JSON.parse(savedFilters));
-      applyFilters();
+    if (!filtersInitialized) {
+      const savedFilters = localStorage.getItem(`appliedFilters_${selectedViewId}`);
+      if (savedFilters) {
+        const parsedFilters = JSON.parse(savedFilters);
+        setFilters(parsedFilters);
+        applyFilters();
+        setFiltersInitialized(true);
+      }
     }
 
-  }, [selectedViewId, columns, setFilters, applyFilters]);
+  }, [selectedViewId, columns, filtersInitialized, setFilters, applyFilters, setFiltersInitialized]);
 
   const handleMoveColumn = (columnId: string, direction: "left" | "right") => {
     setOrderedColumns(prevColumns => {
