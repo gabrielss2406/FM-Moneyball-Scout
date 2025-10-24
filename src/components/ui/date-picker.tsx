@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { format } from "date-fns"
+import { ptBR } from "date-fns/locale"
 import { Calendar as CalendarIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
@@ -23,14 +24,14 @@ interface DatePickerProps {
 export function DatePicker({ value, onChange, placeholder }: DatePickerProps) {
   const [date, setDate] = React.useState<Date | undefined>(value ? new Date(value) : undefined);
   const [inputValue, setInputValue] = React.useState<string>(
-    value ? format(new Date(value), "PPP") : ""
+    value ? format(new Date(value), "dd/MM/yyyy") : ""
   );
   const [isPopoverOpen, setIsPopoverOpen] = React.useState(false);
 
   const handleDateChange = (newDate: Date | undefined) => {
     setDate(newDate);
     if (newDate) {
-      setInputValue(format(newDate, "PPP"));
+      setInputValue(format(newDate, "dd/MM/yyyy"));
       onChange(format(newDate, "yyyy-MM-dd"));
     } else {
       setInputValue("");
@@ -58,7 +59,7 @@ export function DatePicker({ value, onChange, placeholder }: DatePickerProps) {
     if (value) {
       const newDate = new Date(value);
       setDate(newDate);
-      setInputValue(format(newDate, "PPP"));
+      setInputValue(format(newDate, "dd/MM/yyyy"));
     } else {
       setDate(undefined);
       setInputValue("");
@@ -92,6 +93,7 @@ export function DatePicker({ value, onChange, placeholder }: DatePickerProps) {
           selected={date}
           onSelect={handleDateChange}
           initialFocus
+          locale={ptBR}
         />
       </PopoverContent>
     </Popover>

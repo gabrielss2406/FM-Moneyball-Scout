@@ -148,17 +148,23 @@ export function PlayerFilters() {
         {/* Contract End Date */}
         <div className="space-y-3">
           <Label>Fim do Contrato</Label>
-          <div className="flex flex-col gap-2">
-            <DatePicker
-              value={filters.contract_range_start}
-              onChange={(value) => updateFilter("contract_range_start", value)}
-              placeholder="Depois de"
-            />
-            <DatePicker
-              value={filters.contract_range_end}
-              onChange={(value) => updateFilter("contract_range_end", value)}
-              placeholder="Antes de"
-            />
+          <div className="flex flex-row gap-2">
+            <div className="w-full">
+              <Label className="text-xs font-light">Depois de</Label>
+              <DatePicker
+                value={filters.contract_range_start}
+                onChange={(value) => updateFilter("contract_range_start", value)}
+                placeholder="dd/mm/aaaa"
+              />
+            </div>
+            <div className="w-full">
+              <Label className="text-xs font-light">Antes de</Label>
+              <DatePicker
+                value={filters.contract_range_end}
+                onChange={(value) => updateFilter("contract_range_end", value)}
+                placeholder="dd/mm/aaaa"
+              />
+            </div>
           </div>
         </div>
       </CardContent>
