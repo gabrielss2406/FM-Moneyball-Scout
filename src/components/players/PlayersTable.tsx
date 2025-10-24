@@ -171,7 +171,7 @@ export function PlayersTable<TData extends Record<string, unknown> & { id: strin
   const [lastSelectedPlayerId, setLastSelectedPlayerId] = useState<string | null>(null);
   const { toast } = useToast();
   const { selectedPlayers, setSelectedPlayers, hidePlayers, showAllPlayers } = usePlayerStore();
-  const analyzeWithAiEnabled = useFlag('analyze-with-ai');
+  const analyzeWithAiEnabled = useFlag('analyze-players-with-ai');
 
   const filteredData = data.filter(item =>
     Object.values(item).some(value =>
