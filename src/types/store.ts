@@ -31,6 +31,7 @@ export interface PlayerStore {
   appliedFilters: Filters;
   searchTerm: string;
   filtersInitialized: boolean;
+  remainingAttempts: number;
   setPlayers: (players: Player[]) => void;
   hidePlayers: (ids: string[]) => void;
   setSelectedPlayers: (ids: string[]) => void;
@@ -40,4 +41,5 @@ export interface PlayerStore {
   applyFilters: () => void;
   clearFilters: () => void;
   showAllPlayers: () => void;
+  decrementAttempts: () => void;
 }

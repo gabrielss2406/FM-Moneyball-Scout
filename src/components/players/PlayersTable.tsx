@@ -15,6 +15,8 @@ import ExcelJS from 'exceljs';
 import { useToast } from "@/components/ui/use-toast";
 import * as React from "react";
 import { usePlayerStore } from "@/store/playerStore";
+import { AnalyzeWithAIButton } from "./AnalyzeWithAIButton";
+import { useFlag } from "@unleash/proxy-client-react";
 
 // Helper function to get color based on value
 const getColorForValue = (value: number, min: number, max: number): React.CSSProperties => {
@@ -169,6 +171,7 @@ export function PlayersTable<TData extends Record<string, unknown> & { id: strin
   const [lastSelectedPlayerId, setLastSelectedPlayerId] = useState<string | null>(null);
   const { toast } = useToast();
   const { selectedPlayers, setSelectedPlayers, hidePlayers, showAllPlayers } = usePlayerStore();
+  const analyzeWithAiEnabled = useFlag('analyze-with-ai');
 
   const filteredData = data.filter(item =>
     Object.values(item).some(value =>
@@ -412,7 +415,9 @@ export function PlayersTable<TData extends Record<string, unknown> & { id: strin
                   </DropdownMenuContent>
                 </DropdownMenu>
               )}
+
               <div className="flex-grow" />
+              {analyzeWithAiEnabled && <AnalyzeWithAIButton filteredData={filteredData} />}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="outline" size="sm">
