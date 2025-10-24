@@ -7,7 +7,7 @@ const initialFilters = {
   min_salary: 0,
   max_salary: 1000000,
   min_games: 0,
-  max_games: 50,
+  max_games: 100,
   contract_range_end: undefined,
   contract_range_start: undefined,
   min_avg_rating: 0,

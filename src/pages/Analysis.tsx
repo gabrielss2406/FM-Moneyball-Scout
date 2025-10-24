@@ -10,6 +10,7 @@ import { useViews } from "@/hooks/useViews";
 import { useViewDetails } from "@/hooks/useViewDetails";
 import { ColumnDef } from "@/types/components/players";
 import { usePlayerStore } from "@/store/playerStore";
+import { parseCurrency } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 import { Spinner } from "@/components/ui/spinner";
 
@@ -54,6 +55,13 @@ export const Analysis = () => {
 
         if (aValue === null || aValue === undefined) return 1;
         if (bValue === null || bValue === undefined) return -1;
+
+        // Custom sorting for currency columns
+        if (sortConfig.key.toLowerCase() === 'estimated_value' || sortConfig.key.toLowerCase() === 'salary') {
+          const numA = parseCurrency(aValue);
+          const numB = parseCurrency(bValue);
+          return sortConfig.direction === 'ascending' ? numA - numB : numB - numA;
+        }
 
         if (typeof aValue === 'number' && typeof bValue === 'number') {
           return sortConfig.direction === 'ascending' ? aValue - bValue : bValue - aValue;
@@ -211,6 +219,7 @@ export const Analysis = () => {
   };
 
   const requestSort = (key: string) => {
+    console.log("Requesting sort for key:", key);
     let direction: 'ascending' | 'descending' = 'ascending';
     if (sortConfig && sortConfig.key === key && sortConfig.direction === 'ascending') {
       direction = 'descending';

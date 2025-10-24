@@ -89,7 +89,7 @@ export function PlayerFilters() {
             <Slider
               value={[filters.min_games, filters.max_games]}
               onValueChange={(value) => updateRangeFilter("min_games", "max_games", value)}
-              max={50}
+              max={100}
               min={0}
               step={1}
               className="w-full"
