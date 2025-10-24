@@ -58,9 +58,23 @@ export const Analysis = () => {
 
         // Custom sorting for currency columns
         if (sortConfig.key.toLowerCase() === 'estimated_value' || sortConfig.key.toLowerCase() === 'salary') {
+          const isAsc = sortConfig.direction === 'ascending';
+          const aNotForSale = aValue === "Não está à venda";
+          const bNotForSale = bValue === "Não está à venda";
+
+          if (aNotForSale && bNotForSale) {
+            return 0;
+          }
+          if (aNotForSale) {
+            return isAsc ? 1 : -1;
+          }
+          if (bNotForSale) {
+            return isAsc ? -1 : 1;
+          }
+          
           const numA = parseCurrency(aValue);
           const numB = parseCurrency(bValue);
-          return sortConfig.direction === 'ascending' ? numA - numB : numB - numA;
+          return isAsc ? numA - numB : numB - numA;
         }
 
         if (typeof aValue === 'number' && typeof bValue === 'number') {
