@@ -18,21 +18,24 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import logo from "@/assets/logo.png";
 import { useThemeStore } from "@/store/themeStore";
+import { T, useTranslate } from "@tolgee/react";
+import { LanguageSelector } from "./LanguageSelector";
 
 interface AppLayoutProps {
   children: React.ReactNode;
 }
 
-const navigation = [
-  { title: "Painel", url: "/", icon: BarChart3 },
-  // { title: "Jogadores", url: "/players", icon: Users },
-  { title: "Análise", url: "/analysis", icon: Target },
-  { title: "Insights", url: "/insights", icon: BrainCircuit },
-  { title: "Envio", url: "/upload", icon: Upload },
-  // { title: "Configurações", url: "/settings", icon: Settings },
-];
-
 function AppSidebar() {
+  const { t } = useTranslate()
+
+  const navigation = [
+    { title: t("dashboard-title"), url: "/", icon: BarChart3 },
+    { title: t("analysis-title"), url: "/analysis", icon: Target },
+    { title: t("insights-title"), url: "/insights", icon: BrainCircuit },
+    { title: t("upload-title"), url: "/upload", icon: Upload },
+    // { title: "settings_title", url: "/settings", icon: Settings },
+  ];
+
   return (
     <Sidebar>
       <div className="flex h-16 items-center px-4 border-b border-border">
@@ -72,7 +75,7 @@ function AppSidebar() {
                       }
                     >
                       <item.icon className="h-5 w-5" />
-                      <span>{item.title}</span>
+                      <span><T keyName={item.title} defaultValue={item.title.replace(/_/g, ' ')} /></span>
                     </NavLink>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -110,6 +113,7 @@ export function AppLayout({ children }: AppLayoutProps) {
             <div className="flex-1" />
 
             <div className="flex items-center gap-4">
+              <LanguageSelector />
               <Button variant="ghost" size="icon" onClick={toggleTheme}>
                 {theme === 'dark' ? (
                   <Sun className="h-5 w-5" />
