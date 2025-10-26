@@ -149,6 +149,7 @@ function ColumnMenuItem<TData>({
 }
 
 export function PlayersTable<TData extends Record<string, unknown> & { id: string }>({
+  viewId,
   columns,
   data,
   columnVisibility,
@@ -417,7 +418,7 @@ export function PlayersTable<TData extends Record<string, unknown> & { id: strin
               )}
 
               <div className="flex-grow" />
-              {analyzeWithAiEnabled && <AnalyzeWithAIButton filteredData={filteredData} />}
+              {analyzeWithAiEnabled && <AnalyzeWithAIButton viewId={viewId} filteredData={filteredData} />}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="outline" size="sm">
