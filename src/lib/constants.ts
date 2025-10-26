@@ -7,3 +7,5 @@ export const POSITIONS = [
   { value: "midfielders", label: "Armadores" },
   { value: "strikers", label: "Avançados" },
 ];
+
+export const INVERTED_COLOR_KEYWORDS = ["missed", "age", "salary", "lost"];

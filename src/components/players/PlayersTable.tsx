@@ -17,16 +17,23 @@ import * as React from "react";
 import { usePlayerStore } from "@/store/playerStore";
 import { AnalyzeWithAIButton } from "./AnalyzeWithAIButton";
 import { useFlag } from "@unleash/proxy-client-react";
+import { INVERTED_COLOR_KEYWORDS } from "@/lib/constants";
 
 // Helper function to get color based on value
-const getColorForValue = (value: number, min: number, max: number): React.CSSProperties => {
+const getColorForValue = (value: number, min: number, max: number, columnId: string): React.CSSProperties => {
   if (value === null || isNaN(value)) return {};
 
   if (max === min) {
     return {};
   }
 
-  const normalized = (value - min) / (max - min);
+  let normalized = (value - min) / (max - min);
+
+  // Invert normalized value for specific columns
+  if (INVERTED_COLOR_KEYWORDS.some(keyword => columnId.toLowerCase().includes(keyword))) {
+    normalized = 1 - normalized;
+  }
+
   const hue = normalized * 120;
 
   return {
@@ -630,7 +637,7 @@ export function PlayersTable<TData extends Record<string, unknown> & { id: strin
                         const cellValue = row[column.accessorKey as string];
                         const stats = columnStats[column.id];
                         const cellStyle = column.isNumeric && typeof cellValue === 'number' && stats
-                          ? getColorForValue(cellValue, stats.min, stats.max)
+                          ? getColorForValue(cellValue, stats.min, stats.max, column.id)
                           : {};
 
                         if (column.header === 'Games') {
