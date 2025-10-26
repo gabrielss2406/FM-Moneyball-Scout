@@ -9,6 +9,7 @@ import Upload from "./pages/Upload";
 import NotFound from "./pages/NotFound";
 import Login from "./pages/Login";
 import AuthMiddleware from "./routes/AuthMiddleware";
+import Insights from "./pages/Insights";
 
 const queryClient = new QueryClient();
 
@@ -28,6 +29,7 @@ const App = () => (
             {/* <Route path="/players" element={<Players />} /> */}
             <Route path="/analysis" element={<Analysis />} />
             <Route path="/upload" element={<Upload />} />
+            <Route path="/insights" element={<Insights />} />
           </Route>
 
           {/* Rota 404 */}

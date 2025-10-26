@@ -22,6 +22,7 @@ export interface ColumnDef<TData> {
 }
 
 export interface PlayersTableProps<TData> {
+  viewId?: string;
   columns: ColumnDef<TData>[];
   data: TData[];
   columnVisibility: Record<string, boolean>;

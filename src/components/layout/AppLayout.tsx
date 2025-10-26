@@ -1,5 +1,5 @@
 import { NavLink, useNavigate } from "react-router-dom";
-import { BarChart3, Users, Upload, Settings, Target, LogOut, Sun, Moon } from "lucide-react";
+import { BarChart3, Users, Upload, Settings, Target, LogOut, Sun, Moon, BrainCircuit } from "lucide-react";
 import { signOut } from "firebase/auth";
 import { auth } from "@/lib/firebase";
 import {
@@ -27,6 +27,7 @@ const navigation = [
   { title: "Painel", url: "/", icon: BarChart3 },
   // { title: "Jogadores", url: "/players", icon: Users },
   { title: "Análise", url: "/analysis", icon: Target },
+  { title: "Insights", url: "/insights", icon: BrainCircuit },
   { title: "Envio", url: "/upload", icon: Upload },
   // { title: "Configurações", url: "/settings", icon: Settings },
 ];
