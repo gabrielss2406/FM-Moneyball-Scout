@@ -23,7 +23,7 @@ export const useAnalyzeWithAI = () => {
         context: observations,
       });
 
-      return response.data;
+      return response.data.insights.output;
     },
     onSuccess: (data) => {
       setAnalysisData(data);

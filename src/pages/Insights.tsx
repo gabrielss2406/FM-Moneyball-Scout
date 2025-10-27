@@ -20,13 +20,13 @@ export const Insights = () => {
                   <h3 className="font-bold">{player.name} - {player.club}</h3>
                   <p className="text-sm text-muted-foreground">{player.reason}</p>
                   <div className="mt-2">
-                    <h4 className="font-semibold">Pontos Positivos:</h4>
+                    <h4 className="font-bold">Pontos Positivos:</h4>
                     <ul className="list-disc list-inside text-sm">
                       {player.positive_points.map((point, i) => <li key={i}>{point}</li>)}
                     </ul>
                   </div>
                   <div className="mt-2">
-                    <h4 className="font-semibold">Pontos Negativos:</h4>
+                    <h4 className="font-bold">Pontos Negativos:</h4>
                     <ul className="list-disc list-inside text-sm">
                       {player.negative_points.map((point, i) => <li key={i}>{point}</li>)}
                     </ul>
