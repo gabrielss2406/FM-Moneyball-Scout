@@ -39,7 +39,6 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
   appliedFilters: defaultFilters,
   searchTerm: '',
   filtersInitialized: false,
-  remainingAttempts: 3,
   
   setPlayers: (players) => set({ players }),
   hidePlayers: (ids) => set((state) => ({ 
@@ -55,5 +54,4 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
   applyFilters: () => set(state => ({ appliedFilters: state.filters })),
   clearFilters: () => set({ filters: initialFilters, appliedFilters: defaultFilters }),
   showAllPlayers: () => set({ hiddenPlayers: [] }),
-  clearHiddenPlayers: () => set({ hiddenPlayers: [] }),
-  decrementAttempts: () => set((state) => ({ remainingAttempts: Math.max(0, state.remainingAttempts - 1) })),}));
+  clearHiddenPlayers: () => set({ hiddenPlayers: [] }),}));

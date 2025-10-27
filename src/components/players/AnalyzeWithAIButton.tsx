@@ -2,10 +2,11 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
 import { useAnalyzeWithAI } from "@/hooks/useAnalyzeWithAI";
-import { usePlayerStore } from "@/store/playerStore";
+import { useUsageInsights } from "@/hooks/useUsageInsights";
+import { Spinner } from "@/components/ui/spinner";
 import { BrainCircuit, Lock } from "lucide-react";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
-import { Input } from "@/components/ui/input";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "../ui/alert-dialog";
+import { Input } from "../ui/input";
 
 interface AnalyzeWithAIButtonProps<TData> {
   viewId?: string;
@@ -14,15 +15,18 @@ interface AnalyzeWithAIButtonProps<TData> {
 
 export function AnalyzeWithAIButton<TData>({ viewId, filteredData }: AnalyzeWithAIButtonProps<TData>) {
   const { toast } = useToast();
-  const { remainingAttempts, decrementAttempts } = usePlayerStore();
+  const { data: usage, isLoading: isUsageLoading } = useUsageInsights();
+  const remainingAttempts = usage?.remaining_uses ?? 0;
+  const limitAttempts = usage?.daily_limit ?? 0;
   const { analyze, isLoading: isAnalyzing } = useAnalyzeWithAI();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [observations, setObservations] = useState("");
 
-  const isDisabled = isAnalyzing || remainingAttempts <= 0 || filteredData.length > 10;
-  const showLockIcon = filteredData.length > 10 || remainingAttempts <= 0;
+  const isDisabled = isAnalyzing || isUsageLoading || remainingAttempts <= 0 || filteredData.length > 10;
+  const showLockIcon = filteredData.length > 10 || (!isUsageLoading && remainingAttempts <= 0);
 
   const handleAnalyzeClick = async () => {
+    if (isUsageLoading) return;
     if (remainingAttempts <= 0) {
       toast({
         title: "Tentativas Esgotadas",
@@ -44,7 +48,6 @@ export function AnalyzeWithAIButton<TData>({ viewId, filteredData }: AnalyzeWith
 
   const handleConfirmAnalysis = async () => {
     await analyze(filteredData, viewId, observations);
-    decrementAttempts();
     toast({
       title: "Análise concluída!",
       description: "Os resultados estão disponíveis na tela de Insights.",
@@ -55,8 +58,14 @@ export function AnalyzeWithAIButton<TData>({ viewId, filteredData }: AnalyzeWith
   return (
     <>
       <Button onClick={handleAnalyzeClick} disabled={isDisabled} size="sm">
-        {showLockIcon ? <Lock className="h-4 w-4 mr-2" /> : <BrainCircuit className="h-4 w-4 mr-2" />}
-        {isAnalyzing ? 'Analisando...' : `Analisar com IA - ${remainingAttempts}/${3}`}
+        {isUsageLoading ? (
+          <Spinner className="h-4 w-4 mr-2" />
+        ) : showLockIcon ? (
+          <Lock className="h-4 w-4 mr-2" />
+        ) : (
+          <BrainCircuit className="h-4 w-4 mr-2" />
+        )}
+        {isAnalyzing ? 'Analisando...' : isUsageLoading ? 'Carregando...' : `Analisar com IA - ${remainingAttempts}/${limitAttempts}`}
       </Button>
       <AlertDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <AlertDialogContent>
