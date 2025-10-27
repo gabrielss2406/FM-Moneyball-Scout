@@ -39,19 +39,22 @@ export const usePlayerStore = create<PlayerStore>((set, get) => ({
   appliedFilters: defaultFilters,
   searchTerm: '',
   filtersInitialized: false,
-  
+  remainingAttempts: 3,
+
   setPlayers: (players) => set({ players }),
-  hidePlayers: (ids) => set((state) => ({ 
+  hidePlayers: (ids) => set((state) => ({
     hiddenPlayers: [...new Set([...state.hiddenPlayers, ...ids])],
     selectedPlayers: state.selectedPlayers.filter(id => !ids.includes(id))
   })),
   setSelectedPlayers: (ids) => set({ selectedPlayers: ids }),
-  setFilters: (newFilters) => set(state => ({ 
-    filters: { ...state.filters, ...newFilters } 
+  setFilters: (newFilters) => set(state => ({
+    filters: { ...state.filters, ...newFilters }
   })),
   setSearchTerm: (term) => set({ searchTerm: term }),
   setFiltersInitialized: (initialized) => set({ filtersInitialized: initialized }),
   applyFilters: () => set(state => ({ appliedFilters: state.filters })),
   clearFilters: () => set({ filters: initialFilters, appliedFilters: defaultFilters }),
   showAllPlayers: () => set({ hiddenPlayers: [] }),
-  clearHiddenPlayers: () => set({ hiddenPlayers: [] }),}));
+  clearHiddenPlayers: () => set({ hiddenPlayers: [] }),
+  decrementAttempts: () => set(state => ({ remainingAttempts: state.remainingAttempts - 1 })),
+}));
