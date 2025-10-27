@@ -38,7 +38,7 @@ export function LanguageSelector() {
         </SelectItem>
         <SelectItem value="es">
           <div className="flex items-center gap-2">
-            <ReactCountryFlag countryCode="AR" svg style={{ width: '1.5em', height: '1.5em' }} />
+            <ReactCountryFlag countryCode="ES" svg style={{ width: '1.5em', height: '1.5em' }} />
             Español
           </div>
         </SelectItem>
