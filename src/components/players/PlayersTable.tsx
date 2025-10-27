@@ -178,10 +178,10 @@ export function PlayersTable<TData extends Record<string, unknown> & { id: strin
   const [editingPosition, setEditingPosition] = useState<{ [key: string]: string }>({});
   const [lastSelectedPlayerId, setLastSelectedPlayerId] = useState<string | null>(null);
   const { toast } = useToast();
-  const { selectedPlayers, setSelectedPlayers, hidePlayers, showAllPlayers } = usePlayerStore();
+  const { selectedPlayers, setSelectedPlayers, hidePlayers, showAllPlayers, hiddenPlayers } = usePlayerStore();
   const analyzeWithAiEnabled = useFlag('analyze-players-with-ai');
 
-  const filteredData = data.filter(item =>
+  const filteredData = data.filter(item => !hiddenPlayers.includes(item.id)).filter(item =>
     Object.values(item).some(value =>
       String(value).toLowerCase().includes(searchTerm.toLowerCase())
     )
