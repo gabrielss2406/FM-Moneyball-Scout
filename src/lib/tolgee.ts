@@ -1,8 +1,7 @@
-import { Tolgee, DevTools, TolgeeProvider, FormatSimple } from "@tolgee/react";
+import { Tolgee, FormatSimple } from "@tolgee/react";
 import { useLanguageStore } from "../store/languageStore"; // Import the language store
 
 export const tolgee = Tolgee()
-  .use(DevTools())
   .use(FormatSimple())
   .init({
     defaultLanguage: useLanguageStore.getState().language,
