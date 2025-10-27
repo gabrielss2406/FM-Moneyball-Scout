@@ -47,7 +47,7 @@ export function AnalyzeWithAIButton<TData>({ viewId, filteredData }: AnalyzeWith
   };
 
   const handleConfirmAnalysis = async () => {
-    await analyze(filteredData, viewId, observations);
+    await analyze({ players: filteredData, viewId, observations });
     toast({
       title: "Análise concluída!",
       description: "Os resultados estão disponíveis na tela de Insights.",
@@ -81,8 +81,11 @@ export function AnalyzeWithAIButton<TData>({ viewId, filteredData }: AnalyzeWith
             onChange={(e) => setObservations(e.target.value)}
           />
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={handleConfirmAnalysis}>Analisar</AlertDialogAction>
+            <AlertDialogCancel disabled={isAnalyzing}>Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={handleConfirmAnalysis} disabled={isAnalyzing}>
+              {isAnalyzing && <Spinner className="h-4 w-4 mr-2" />}
+              Analisar
+            </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

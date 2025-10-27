@@ -3,7 +3,7 @@ import { auth } from './firebase';
 
 const api = axios.create({
   baseURL: 'https://fm-moneyball-fm-moneyball-scout-api.6v8shu.easypanel.host/api/v1',
-  timeout: 10000,
+  timeout: 60000,
   headers: {
     'Content-Type': 'application/json',
   },
