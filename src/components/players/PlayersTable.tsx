@@ -17,9 +17,8 @@ import * as React from "react";
 import { usePlayerStore } from "@/store/playerStore";
 import { AnalyzeWithAIButton } from "./AnalyzeWithAIButton";
 import { useFlag } from "@unleash/proxy-client-react";
-import { INVERTED_COLOR_KEYWORDS } from "@/lib/constants";
+import { INVERTED_COLOR_KEYWORDS_INCLUDES, INVERTED_COLOR_KEYWORDS_EXACT } from "@/lib/constants";
 
-// Helper function to get color based on value
 const getColorForValue = (value: number, min: number, max: number, columnId: string): React.CSSProperties => {
   if (value === null || isNaN(value)) return {};
 
@@ -29,8 +28,11 @@ const getColorForValue = (value: number, min: number, max: number, columnId: str
 
   let normalized = (value - min) / (max - min);
 
-  // Invert normalized value for specific columns
-  if (INVERTED_COLOR_KEYWORDS.some(keyword => columnId.toLowerCase().includes(keyword))) {
+  const lowerCaseColumnId = columnId.toLowerCase();
+  if (
+    INVERTED_COLOR_KEYWORDS_INCLUDES.some(keyword => lowerCaseColumnId.includes(keyword)) ||
+    INVERTED_COLOR_KEYWORDS_EXACT.some(keyword => lowerCaseColumnId === keyword)
+  ) {
     normalized = 1 - normalized;
   }
 
@@ -41,7 +43,6 @@ const getColorForValue = (value: number, min: number, max: number, columnId: str
   };
 };
 
-// Componente separado para cada item da coluna
 function ColumnMenuItem<TData>({
   column,
   orderedColumns,
