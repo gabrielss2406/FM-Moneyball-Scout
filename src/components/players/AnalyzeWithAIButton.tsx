@@ -11,10 +11,11 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../ui/
 
 interface AnalyzeWithAIButtonProps<TData> {
   viewId?: string;
-  filteredData: TData[];
+  players: TData[];
+  isSelectionMode: boolean;
 }
 
-export function AnalyzeWithAIButton<TData>({ viewId, filteredData }: AnalyzeWithAIButtonProps<TData>) {
+export function AnalyzeWithAIButton<TData>({ viewId, players, isSelectionMode }: AnalyzeWithAIButtonProps<TData>) {
   const { toast } = useToast();
   const { data: usage, isLoading: isUsageLoading } = useUsageInsights();
   const remainingAttempts = usage?.remaining_uses ?? 0;
@@ -23,8 +24,8 @@ export function AnalyzeWithAIButton<TData>({ viewId, filteredData }: AnalyzeWith
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [observations, setObservations] = useState("");
 
-  const isDisabled = isAnalyzing || isUsageLoading || remainingAttempts <= 0 || filteredData.length > 10;
-  const showLockIcon = filteredData.length > 10 || (!isUsageLoading && remainingAttempts <= 0);
+  const isDisabled = isAnalyzing || isUsageLoading || remainingAttempts <= 0 || players.length > 10 || players.length < 2 || (isSelectionMode && players.length === 0);
+  const showLockIcon = players.length > 10 || players.length < 2 || (isSelectionMode && players.length === 0) || (!isUsageLoading && remainingAttempts <= 0);
 
   const handleAnalyzeClick = async () => {
     if (isUsageLoading) return;
@@ -36,7 +37,15 @@ export function AnalyzeWithAIButton<TData>({ viewId, filteredData }: AnalyzeWith
       });
       return;
     }
-    if (filteredData.length > 10) {
+    if (players.length < 2) {
+      toast({
+        title: "Número Mínimo de Jogadores",
+        description: "Selecione pelo menos 2 jogadores para analisar.",
+        variant: "destructive",
+      });
+      return;
+    }
+    if (players.length > 10) {
       toast({
         title: "Limite de Jogadores Excedido",
         description: "A análise com IA está disponível apenas para até 10 jogadores.",
@@ -48,7 +57,7 @@ export function AnalyzeWithAIButton<TData>({ viewId, filteredData }: AnalyzeWith
   };
 
   const handleConfirmAnalysis = async () => {
-    await analyze({ players: filteredData, viewId, observations });
+    await analyze({ players: players, viewId, observations });
     toast({
       title: "Análise concluída!",
       description: "Os resultados estão disponíveis na tela de Insights.",
@@ -60,7 +69,7 @@ export function AnalyzeWithAIButton<TData>({ viewId, filteredData }: AnalyzeWith
     <TooltipProvider>
       <Tooltip>
         <TooltipTrigger asChild>
-          {isDisabled && filteredData.length > 10 ? (
+          {isDisabled ? (
             <span className="inline-flex"> {/* Wrapper for disabled button to show tooltip */}
               <Button onClick={handleAnalyzeClick} disabled={isDisabled} size="sm">
                 {isUsageLoading ? (
@@ -77,16 +86,21 @@ export function AnalyzeWithAIButton<TData>({ viewId, filteredData }: AnalyzeWith
             <Button onClick={handleAnalyzeClick} disabled={isDisabled} size="sm">
               {isUsageLoading ? (
                 <Spinner className="h-4 w-4 mr-2" />
-              ) : showLockIcon ? (
-                <Lock className="h-4 w-4 mr-2" />
-              ) : (
-                <BrainCircuit className="h-4 w-4 mr-2" />
-              )}
+                ) : showLockIcon ? (
+                  <Lock className="h-4 w-4 mr-2" />
+                ) : (
+                  <BrainCircuit className="h-4 w-4 mr-2" />
+                )}
               {isAnalyzing ? 'Analisando...' : isUsageLoading ? 'Carregando...' : `Analisar com IA - ${remainingAttempts}/${limitAttempts}`}
             </Button>
           )}
         </TooltipTrigger>
-        {filteredData.length > 10 && (
+        {players.length < 2 && (
+          <TooltipContent>
+            <p>Selecione pelo menos 2 jogadores para analisar.</p>
+          </TooltipContent>
+        )}
+        {players.length > 10 && (
           <TooltipContent>
             <p>A análise com IA está disponível apenas para até 10 jogadores.</p>
           </TooltipContent>

@@ -426,7 +426,21 @@ export function PlayersTable<TData extends Record<string, unknown> & { id: strin
               )}
 
               <div className="flex-grow" />
-              {analyzeWithAiEnabled && <AnalyzeWithAIButton viewId={viewId} filteredData={filteredData} />}
+              {analyzeWithAiEnabled && (() => {
+                const playersToAnalyze = selectedPlayers.length > 0
+                  ? data.filter(player => selectedPlayers.includes(player.id))
+                  : filteredData;
+                const isSelectionModeForButton = selectedPlayers.length > 0;
+
+                return (
+                  <AnalyzeWithAIButton
+                    viewId={viewId}
+                    players={playersToAnalyze}
+                    isSelectionMode={isSelectionModeForButton}
+                  />
+                );
+              })()}
+
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="outline" size="sm">
