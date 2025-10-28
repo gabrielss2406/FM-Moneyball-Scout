@@ -6,10 +6,12 @@ import heroBg from "@/assets/hero-bg.jpg";
 import { useNavigate } from "react-router-dom";
 import { useViews } from "@/hooks/useViews";
 import { POSITIONS } from "@/lib/constants";
+import { useTranslate } from "@tolgee/react";
 
 const Index = () => {
   const { data: views, isLoading } = useViews();
   const navigate = useNavigate();
+  const { t } = useTranslate();
 
   const colors = [
     "text-red-500",
@@ -41,7 +43,10 @@ const Index = () => {
 
   const getPositionLabel = (value: string) => {
     const position = POSITIONS.find((pos) => pos.value === value);
-    return position ? position.label : value;
+    if (position) {
+      return t(`position-${position.value}`);
+    }
+    return value;
   };
 
   const handleUploadClick = () => {
@@ -59,19 +64,19 @@ const Index = () => {
           />
           <div className="relative z-10">
             <h1 className="text-3xl font-bold text-foreground mb-2">
-              FM Moneyball Scout
+              {t("home-hero-title")}
             </h1>
             <p className="text-lg text-muted-foreground mb-6">
-              Análise avançada de jogadores com dados do Football Manager
+              {t("home-hero-subtitle")}
             </p>
             <div className="flex items-center gap-4">
               <Button className="bg-gradient-primary hover:bg-primary-hover shadow-glow" onClick={handleUploadClick}>
                 <Upload className="h-4 w-4 mr-2" />
-                Enviar Dados do FM
+                {t("home-upload-button")}
               </Button>
               <Button variant="outline" onClick={() => navigate('/analysis')}>
                 <Zap className="h-4 w-4 mr-2" />
-                Executar Análise com IA
+                {t("home-analysis-button")}
               </Button>
             </div>
           </div>
@@ -83,12 +88,12 @@ const Index = () => {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <UploadCloud className="h-5 w-5 text-primary" />
-              Atividade Recente de Upload
+              {t("home-recent-activity-title")}
             </CardTitle>
           </CardHeader>
           <CardContent>
             {isLoading ? (
-              <p className="text-muted-foreground">Carregando atividades...</p>
+              <p className="text-muted-foreground">{t("home-loading-activities")}</p>
             ) : views && views.length > 0 ? (
               <ul className="space-y-2">
                 {views.slice(0, 4).map((view) => (
@@ -108,7 +113,7 @@ const Index = () => {
                 ))}
               </ul>
             ) : (
-              <p className="text-muted-foreground">Nenhuma atividade de upload recente.</p>
+              <p className="text-muted-foreground">{t("home-no-activities")}</p>
             )}
           </CardContent>
         </Card>
