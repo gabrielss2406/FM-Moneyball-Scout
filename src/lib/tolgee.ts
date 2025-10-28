@@ -1,49 +1,35 @@
+import { useLanguageStore } from "@/store/languageStore";
 import { Tolgee, DevTools, FormatSimple } from "@tolgee/react";
 
-// ✅ Lê diretamente do localStorage (mesma lógica do seu store)
 const getInitialLanguage = () => {
   if (typeof window !== 'undefined') {
     const savedLanguage = localStorage.getItem('language');
-    console.log('📦 Initial language from localStorage:', savedLanguage);
-    return savedLanguage || 'en';
+    return savedLanguage || 'pt-BR';
   }
-  return 'en';
+  return 'pt-BR';
 };
 
-console.log('=== TOLGEE INIT ===');
-console.log('Environment:', import.meta.env.MODE);
-console.log('API URL:', import.meta.env.VITE_APP_TOLGEE_API_URL);
-console.log('Has API Key:', !!import.meta.env.VITE_APP_TOLGEE_API_KEY);
-console.log('Initial language:', getInitialLanguage());
+const isDev = import.meta.env.VITE_ENV === 'development';
+console.log(isDev)
 
 export const tolgee = Tolgee()
-  .use(DevTools())
   .use(FormatSimple())
+  .use(isDev ? DevTools() : undefined)
   .init({
-    defaultLanguage: getInitialLanguage(), // ✅ Lê do localStorage
+    defaultLanguage: isDev 
+      ? useLanguageStore.getState().language 
+      : getInitialLanguage(),
     fallbackLanguage: 'en',
-    apiUrl: import.meta.env.VITE_APP_TOLGEE_API_URL,
-    apiKey: import.meta.env.VITE_APP_TOLGEE_API_KEY,
-    availableLanguages: ['en', 'pt-BR', 'es'], // ✅ Liste todos os idiomas disponíveis
+    availableLanguages: ['en', 'pt-BR', 'es'],
+    
+    ...(isDev ? {
+      apiUrl: import.meta.env.VITE_APP_TOLGEE_API_URL,
+      apiKey: import.meta.env.VITE_APP_TOLGEE_API_KEY,
+    } : {
+      staticData: {
+        'pt-BR': async () => (await import('../../i18n/pt-BR.json')).default,
+        en: async () => (await import('../../i18n/en-US.json')).default,
+        es: async () => (await import('../../i18n/es-ES.json')).default,
+      }
+    })
   });
-
-// ✅ Event listeners para debug
-tolgee.on('loading', () => console.log('⏳ Tolgee: Loading translations...'));
-tolgee.on('loaded', () => console.log('✅ Tolgee: Translations loaded!'));
-tolgee.on('error', (error) => console.error('❌ Tolgee error:', error));
-tolgee.on('languageChanged', (lang) => console.log('🌍 Tolgee: Language changed to', lang));
-
-// ✅ Inicia o Tolgee
-tolgee.run()
-  .then(() => {
-    console.log('🚀 Tolgee initialized successfully');
-    console.log('Current language:', tolgee.getLanguage());
-  })
-  .catch((error) => {
-    console.error('💥 Tolgee initialization failed:', error);
-  });
-
-// Debug (remova depois)
-if (typeof window !== 'undefined') {
-  (window as any).tolgee = tolgee;
-}
