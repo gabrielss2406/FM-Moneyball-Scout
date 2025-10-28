@@ -2,5 +2,12 @@
   "analysis-title": "Análises",
   "dashboard-title": "Painel",
   "insights-title": "Insights",
-  "upload-title": "Enviar"
+  "upload-title": "Enviar",
+  "insights-page-title": "Insights da Análise de IA",
+  "insights-summary": "Resumo",
+  "insights-recommended-players": "Jogadores Recomendados",
+  "insights-players-to-avoid": "Jogadores a Evitar",
+  "insights-positive-points": "Pontos Positivos:",
+  "insights-negative-points": "Pontos Negativos:",
+  "insights-no-analysis": "Nenhuma análise foi gerada ainda."
 }

@@ -2,5 +2,12 @@
   "analysis-title": "Analytics",
   "dashboard-title": "Dashboard",
   "insights-title": "Insights",
-  "upload-title": "Upload"
+  "upload-title": "Upload",
+  "insights-page-title": "AI Analysis Insights",
+  "insights-summary": "Summary",
+  "insights-recommended-players": "Recommended Players",
+  "insights-players-to-avoid": "Players to Avoid",
+  "insights-positive-points": "Positive Points:",
+  "insights-negative-points": "Negative Points:",
+  "insights-no-analysis": "No analysis has been generated yet."
 }
