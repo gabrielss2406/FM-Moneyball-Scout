@@ -48,7 +48,7 @@ export function LanguageSelector() {
             Português-BR
           </div>
         </SelectItem>
-        <SelectItem value="en">
+        <SelectItem value="en-US">
           <div className="flex items-center gap-2">
             <ReactCountryFlag 
               countryCode="US" 
@@ -58,7 +58,7 @@ export function LanguageSelector() {
             English
           </div>
         </SelectItem>
-        <SelectItem value="es">
+        <SelectItem value="es-ES">
           <div className="flex items-center gap-2">
             <ReactCountryFlag 
               countryCode="ES" 

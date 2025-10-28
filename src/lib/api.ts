@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { auth } from './firebase';
+import { useLanguageStore } from '@/store/languageStore';
 
 const api = axios.create({
   baseURL: 'https://fm-moneyball-fm-moneyball-scout-api.6v8shu.easypanel.host/api/v1',
@@ -15,6 +16,12 @@ api.interceptors.request.use(
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
+
+    const { language } = useLanguageStore.getState();
+    if (language) {
+      config.headers['Accept-Language'] = language;
+    }
+
     return config;
   },
   (error) => {
