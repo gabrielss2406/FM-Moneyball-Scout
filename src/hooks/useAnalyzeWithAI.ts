@@ -22,8 +22,8 @@ export const useAnalyzeWithAI = () => {
         player_data: players,
         context: observations,
       });
-
-      return response.data.insights.output;
+      
+      return response.data.insights.insights_data.output;
     },
     onSuccess: (data) => {
       setAnalysisData(data);

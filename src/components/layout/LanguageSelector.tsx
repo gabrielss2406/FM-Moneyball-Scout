@@ -14,16 +14,9 @@ export function LanguageSelector() {
   const { language, setLanguage } = useLanguageStore();
 
   const changeLanguage = async (lang: string) => {
-    console.log('🔄 Changing language to:', lang);
-    
     try {
-      // ✅ PRIMEIRO: Muda no Tolgee (carrega traduções)
       await tolgee.changeLanguage(lang);
-      console.log('✅ Tolgee updated');
-      
-      // ✅ DEPOIS: Atualiza store e localStorage
       setLanguage(lang);
-      console.log('✅ Store updated');
     } catch (error) {
       console.error('❌ Failed to change language:', error);
     }
@@ -32,7 +25,7 @@ export function LanguageSelector() {
   return (
     <Select 
       onValueChange={changeLanguage} 
-      value={language} // ✅ Use 'value' não 'defaultValue'
+      value={language}
     >
       <SelectTrigger className="w-[160px]">
         <SelectValue placeholder="Idioma" />
