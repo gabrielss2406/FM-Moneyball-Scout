@@ -7,6 +7,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { BrainCircuit, Lock } from "lucide-react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "../ui/alert-dialog";
 import { Input } from "../ui/input";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../ui/tooltip";
 
 interface AnalyzeWithAIButtonProps<TData> {
   viewId?: string;
@@ -56,17 +57,41 @@ export function AnalyzeWithAIButton<TData>({ viewId, filteredData }: AnalyzeWith
   };
 
   return (
-    <>
-      <Button onClick={handleAnalyzeClick} disabled={isDisabled} size="sm">
-        {isUsageLoading ? (
-          <Spinner className="h-4 w-4 mr-2" />
-        ) : showLockIcon ? (
-          <Lock className="h-4 w-4 mr-2" />
-        ) : (
-          <BrainCircuit className="h-4 w-4 mr-2" />
+    <TooltipProvider>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          {isDisabled && filteredData.length > 10 ? (
+            <span className="inline-flex"> {/* Wrapper for disabled button to show tooltip */}
+              <Button onClick={handleAnalyzeClick} disabled={isDisabled} size="sm">
+                {isUsageLoading ? (
+                  <Spinner className="h-4 w-4 mr-2" />
+                ) : showLockIcon ? (
+                  <Lock className="h-4 w-4 mr-2" />
+                ) : (
+                  <BrainCircuit className="h-4 w-4 mr-2" />
+                )}
+                {isAnalyzing ? 'Analisando...' : isUsageLoading ? 'Carregando...' : `Analisar com IA - ${remainingAttempts}/${limitAttempts}`}
+              </Button>
+            </span>
+          ) : (
+            <Button onClick={handleAnalyzeClick} disabled={isDisabled} size="sm">
+              {isUsageLoading ? (
+                <Spinner className="h-4 w-4 mr-2" />
+              ) : showLockIcon ? (
+                <Lock className="h-4 w-4 mr-2" />
+              ) : (
+                <BrainCircuit className="h-4 w-4 mr-2" />
+              )}
+              {isAnalyzing ? 'Analisando...' : isUsageLoading ? 'Carregando...' : `Analisar com IA - ${remainingAttempts}/${limitAttempts}`}
+            </Button>
+          )}
+        </TooltipTrigger>
+        {filteredData.length > 10 && (
+          <TooltipContent>
+            <p>A análise com IA está disponível apenas para até 10 jogadores.</p>
+          </TooltipContent>
         )}
-        {isAnalyzing ? 'Analisando...' : isUsageLoading ? 'Carregando...' : `Analisar com IA - ${remainingAttempts}/${limitAttempts}`}
-      </Button>
+      </Tooltip>
       <AlertDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -89,6 +114,6 @@ export function AnalyzeWithAIButton<TData>({ viewId, filteredData }: AnalyzeWith
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </>
+    </TooltipProvider>
   );
 }
