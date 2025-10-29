@@ -14,8 +14,10 @@ import {
 } from "@/components/ui/select";
 import { POSITIONS } from "@/lib/constants";
 import React, { forwardRef, useImperativeHandle } from 'react';
+import { useTranslate } from "@tolgee/react";
 
 export const UploadZone = forwardRef((props, ref) => {
+  const { t } = useTranslate();
   const {
     files,
     isDragOver,
@@ -35,6 +37,10 @@ export const UploadZone = forwardRef((props, ref) => {
     openFileDialog,
   }));
 
+  const getPositionLabel = (value: string) => {
+    return t(`position-${value}`);
+  };
+
   const getStatusIcon = (status: UploadFile["status"]) => {
     switch (status) {
       case "waiting":
@@ -52,15 +58,15 @@ export const UploadZone = forwardRef((props, ref) => {
   const getStatusText = (status: UploadFile["status"], error?: string) => {
     switch (status) {
       case "waiting":
-        return "Aguardando para enviar";
+        return t("upload-status-waiting");
       case "uploading":
-        return "Enviando...";
+        return t("upload-status-uploading");
       case "processing":
-        return "Processando dados do FM...";
+        return t("upload-status-processing");
       case "completed":
-        return "Pronto para análise";
+        return t("upload-status-completed");
       case "error":
-        return error || "Falha no envio";
+        return error || t("upload-status-error");
     }
   };
 
@@ -81,13 +87,13 @@ export const UploadZone = forwardRef((props, ref) => {
         <CardContent className="flex flex-col items-center justify-center py-12 text-center">
           <Upload className="h-12 w-12 text-muted-foreground mb-4" />
           <h3 className="text-lg font-medium mb-2">
-            Arraste seus arquivos HTML do FM para cá
+            {t("upload-zone-title")}
           </h3>
           <p className="text-muted-foreground mb-4">
-            ou clique para procurar em seus arquivos
+            {t("upload-zone-subtitle")}
           </p>
           <Button className="bg-gradient-primary pointer-events-none">
-            Selecionar Arquivos
+            {t("upload-zone-button")}
           </Button>
           <input
             type="file"
@@ -97,7 +103,7 @@ export const UploadZone = forwardRef((props, ref) => {
             className="hidden"
           />
           <p className="text-xs text-muted-foreground mt-3">
-            Suporta: Exportações HTML do Football Manager de até 1MB
+            {t("upload-zone-support")}
           </p>
         </CardContent>
       </Card>
@@ -105,7 +111,7 @@ export const UploadZone = forwardRef((props, ref) => {
       {files.length > 0 && (
         <Card>
           <CardContent className="p-6">
-            <h3 className="font-medium mb-4">Fila de Envios</h3>
+            <h3 className="font-medium mb-4">{t("upload-queue-title")}</h3>
             <div className="space-y-4">
               {files.map((file) => (
                 <div key={file.id} className="flex items-center gap-3">
@@ -125,12 +131,12 @@ export const UploadZone = forwardRef((props, ref) => {
                         defaultValue={file.position}
                       >
                         <SelectTrigger className="w-[180px]">
-                          <SelectValue placeholder="Selecione a posição" />
+                          <SelectValue placeholder={t("upload-position-placeholder")} />
                         </SelectTrigger>
                         <SelectContent>
                           {POSITIONS.map((pos) => (
                             <SelectItem key={pos.value} value={pos.value}>
-                              {pos.label}
+                              {getPositionLabel(pos.value)}
                             </SelectItem>
                           ))}
                         </SelectContent>
@@ -141,7 +147,7 @@ export const UploadZone = forwardRef((props, ref) => {
                         onClick={() => handleUpload(file)}
                       >
                         <Send className="h-4 w-4 mr-2" />
-                        Enviar
+                        {t("upload-send-button")}
                       </Button>
                       <Button
                         size="sm"
@@ -159,7 +165,7 @@ export const UploadZone = forwardRef((props, ref) => {
                         variant="outline"
                         onClick={() => handleRetry(file.id)}
                       >
-                        Tentar Novamente
+                        {t("upload-retry-button")}
                       </Button>
                       <Button
                         size="sm"

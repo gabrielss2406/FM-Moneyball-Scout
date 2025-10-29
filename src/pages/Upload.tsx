@@ -12,8 +12,10 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { useRef, useEffect, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { useLocation } from "react-router-dom";
+import { useTranslate } from "@tolgee/react";
 
 const Upload = () => {
+  const { t } = useTranslate();
   const { data: views, isLoading, isError, error } = useViews();
   const { mutate: editViewMutation } = useEditView();
   const { mutate: deleteViewMutation } = useDeleteView();
@@ -29,8 +31,7 @@ const Upload = () => {
   }, [location.state]);
 
   const getPositionLabel = (value: string) => {
-    const position = POSITIONS.find(pos => pos.value === value);
-    return position ? position.label : value;
+    return t(`position-${value}`);
   };
 
   const handleDelete = (viewId: string) => {
@@ -61,10 +62,10 @@ const Upload = () => {
       <div className="space-y-6">
         <div>
           <h1 className="text-3xl font-bold text-foreground mb-2">
-            Upload e Gestão de Dados
+            {t("upload-page-title")}
           </h1>
           <p className="text-muted-foreground">
-            Importe arquivos HTML do Football Manager e gerencie seus bancos de dados de jogadores
+            {t("upload-page-subtitle")}
           </p>
         </div>
 
@@ -79,12 +80,12 @@ const Upload = () => {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <FileText className="h-5 w-5 text-primary" />
-                Visões Existentes
+                {t("upload-existing-views")}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              {isLoading && <p>Carregando visões...</p>}
-              {isError && <p className="text-destructive">Erro ao carregar visões.</p>}
+              {isLoading && <p>{t("upload-loading-views")}</p>}
+              {isError && <p className="text-destructive">{t("upload-error-loading")}</p>}
               {views?.map((view) => (
                 <div
                   key={view.id}
@@ -115,7 +116,7 @@ const Upload = () => {
                       </div>
                       <div className="flex items-center gap-1">
                         <Users className="h-3 w-3" />
-                        {view.playersCount} jogadores
+                        {view.playersCount} {t("upload-players-count")}
                       </div>
                     </div>
                   </div>
@@ -127,40 +128,40 @@ const Upload = () => {
                       {getPositionLabel(view.status)}
                     </Badge>
                     <Button size="sm" variant="outline">
-                      Abrir
+                      {t("upload-open-button")}
                     </Button>
                     {editingViewId === view.id ? (
                       <>
                         <Button size="sm" onClick={() => handleConfirmEdit(view)}>
                           <Check className="h-4 w-4" />
-                          Confirmar
+                          {t("upload-confirm-button")}
                         </Button>
                         <Button size="sm" variant="outline" onClick={handleCancelEdit}>
                           <X className="h-4 w-4" />
-                          Cancelar
+                          {t("upload-cancel-button")}
                         </Button>
                       </>
                     ) : (
                       <Button size="sm" variant="outline" onClick={() => handleEdit(view.id, view.name)}>
-                        Editar
+                        {t("upload-edit-button")}
                       </Button>
                     )}
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
                         <Button size="sm" variant="destructive">
-                          Excluir
+                          {t("upload-delete-button")}
                         </Button>
                       </AlertDialogTrigger>
                       <AlertDialogContent>
                         <AlertDialogHeader>
-                          <AlertDialogTitle>Você tem certeza?</AlertDialogTitle>
+                          <AlertDialogTitle>{t("upload-delete-title")}</AlertDialogTitle>
                           <AlertDialogDescription>
-                            Esta ação não pode ser desfeita. Isso excluirá permanentemente a visão "{view.name}" e removerá seus dados de nossos servidores.
+                            {t("upload-delete-description", { viewName: view.name })}
                           </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
-                          <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                          <AlertDialogAction onClick={() => handleDelete(view.id)}>Continuar</AlertDialogAction>
+                          <AlertDialogCancel>{t("upload-cancel-button")}</AlertDialogCancel>
+                          <AlertDialogAction onClick={() => handleDelete(view.id)}>{t("upload-continue-button")}</AlertDialogAction>
                         </AlertDialogFooter>
                       </AlertDialogContent>
                     </AlertDialog>
@@ -168,7 +169,7 @@ const Upload = () => {
                 </div>
               ))}
               {!isLoading && !isError && views?.length === 0 && (
-                <p className="text-muted-foreground">Nenhuma visão existente.</p>
+                <p className="text-muted-foreground">{t("upload-no-views")}</p>
               )}
             </CardContent>
           </Card>
