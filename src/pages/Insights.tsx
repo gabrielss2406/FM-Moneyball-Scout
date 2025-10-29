@@ -1,6 +1,11 @@
 import { AppLayout } from "@/components/layout/AppLayout";
 import { useAnalysisStore } from "@/store/analysisStore";
 import { useTranslate } from "@tolgee/react";
+import { useInsights } from "@/hooks/useInsights";
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
 
 const BoldText = ({ text }: { text: string }) => {
   if (!text) return null;
@@ -19,12 +24,79 @@ const BoldText = ({ text }: { text: string }) => {
 
 export const Insights = () => {
   const analysisData = useAnalysisStore((state) => state.analysisData);
+  const setAnalysisData = useAnalysisStore((state) => state.setAnalysisData);
   const { t } = useTranslate();
+  const { data: insights, isLoading, isError } = useInsights();
+  const [selectedInsightId, setSelectedInsightId] = useState<string>("");
+
+  const handleLoadInsight = () => {
+    const selectedInsight = insights?.find(insight => insight._id === selectedInsightId);
+    if (selectedInsight) {
+      setAnalysisData(selectedInsight.insights_data.output);
+    }
+  };
+
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleString("pt-BR", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  };
 
   return (
     <AppLayout>
       <div className="space-y-6">
-        <h1 className="text-3xl font-bold text-foreground">{t("insights-page-title")}</h1>
+        <div className="flex flex-col gap-4">
+          <h1 className="text-3xl font-bold text-foreground">{t("insights-page-title")}</h1>
+          
+          {/* Selector de Insights */}
+          <Card>
+            <CardContent className="pt-6">
+              <div className="flex flex-col sm:flex-row gap-4">
+                <div className="flex-1 w-full space-y-2">
+                  <Label htmlFor="insight-select">
+                    {t("insights-select-label")}
+                  </Label>
+                  {isLoading ? (
+                    <p className="text-sm text-muted-foreground">{t("insights-loading")}</p>
+                  ) : isError ? (
+                    <p className="text-sm text-destructive">{t("insights-error-loading")}</p>
+                  ) : insights && insights.length > 0 ? (
+                    <select
+                      id="insight-select"
+                      value={selectedInsightId}
+                      onChange={(e) => setSelectedInsightId(e.target.value)}
+                      className="flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      <option value="">{t("insights-select-placeholder")}</option>
+                      {insights.map((insight) => (
+                        <option key={insight._id} value={insight._id}>
+                          {insight.view_name} - {formatDate(insight.created_at)}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <p className="text-sm text-muted-foreground">{t("insights-no-history")}</p>
+                  )}
+                </div>
+                <div className="sm:self-end">
+                  <Button 
+                    onClick={handleLoadInsight} 
+                    disabled={!selectedInsightId || isLoading}
+                    className="w-full sm:w-auto"
+                  >
+                    {t("insights-load-button")}
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Conteúdo do Insight */}
         {analysisData ? (
           <div>
             <h2 className="text-2xl font-bold mb-4">{t("insights-summary")}</h2>
