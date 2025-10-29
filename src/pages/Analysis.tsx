@@ -13,8 +13,10 @@ import { usePlayerStore } from "@/store/playerStore";
 import { parseCurrency } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 import { Spinner } from "@/components/ui/spinner";
+import { useTranslate } from "@tolgee/react";
 
 export const Analysis = () => {
+  const { t } = useTranslate();
   const { data: views, isLoading, isError, error } = useViews();
   const [selectedViewId, setSelectedViewId] = useState<string | undefined>(undefined);
   const { data: viewDetails, isLoading: isLoadingViewDetails, isFetching: isFetchingViewDetails, isError: isErrorViewDetails, error: errorViewDetails } = useViewDetails(selectedViewId || "");
@@ -95,6 +97,17 @@ export const Analysis = () => {
     return sortableItems;
   }, [filteredPlayers, sortConfig]);
 
+  // Helper function to translate column names
+  const translateColumnName = (key: string): string => {
+    const translationKey = `column-${key.toLowerCase()}`;
+    const translated = t(translationKey);
+    // Se a tradução não existir, retorna o nome formatado (fallback)
+    if (translated === translationKey) {
+      return key.charAt(0).toUpperCase() + key.slice(1).replace(/_/g, ' ');
+    }
+    return translated;
+  };
+
   // Helper function to generate columns dynamically
   const generateColumns = (data: Record<string, unknown>[]) => {
     if (!data || data.length === 0) return [];
@@ -104,7 +117,7 @@ export const Analysis = () => {
       const isNumeric = typeof firstItem[key] === 'number';
       return {
         id: key,
-        header: key.charAt(0).toUpperCase() + key.slice(1),
+        header: translateColumnName(key),
         accessorKey: key,
         isNumeric,
       };
@@ -115,7 +128,7 @@ export const Analysis = () => {
 
   const columns = useMemo(() => {
     return generateColumns(playersWithId || []);
-  }, [playersWithId]);
+  }, [playersWithId, t]);
 
   useEffect(() => {
     setFiltersInitialized(false);
@@ -246,18 +259,18 @@ export const Analysis = () => {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-3xl font-bold text-foreground mb-2">
-              Análise de Jogadores
+              {t("analysis-page-title")}
             </h1>
             <p className="text-muted-foreground">
-              Mergulhe nos dados dos jogadores com filtros avançados.
+              {t("analysis-page-subtitle")}
             </p>
           </div>
           <div className="flex items-center gap-2">
-            {isLoading && <p>Carregando views...</p>}
-            {isError && <p className="text-red-500">Erro ao carregar views: {error?.message}</p>}
+            {isLoading && <p>{t("analysis-loading-views")}</p>}
+            {isError && <p className="text-red-500">{t("analysis-error-loading-views")} {error?.message}</p>}
             <Select onValueChange={setSelectedViewId} value={selectedViewId} disabled={isLoading || isError}>
               <SelectTrigger className="w-[180px]">
-                <SelectValue placeholder="Selecionar View" />
+                <SelectValue placeholder={t("analysis-select-view")} />
               </SelectTrigger>
               <SelectContent>
                 {views?.map((view) => (
@@ -268,7 +281,7 @@ export const Analysis = () => {
               </SelectContent>
             </Select>
             <Button onClick={handleViewSelection} disabled={!selectedViewId || isLoading || isError || isLoadingViewDetails || isErrorViewDetails}>
-              OK
+              {t("analysis-ok-button")}
             </Button>
           </div>
         </div>
@@ -277,7 +290,7 @@ export const Analysis = () => {
           <div className="flex justify-end">
             <Button variant="outline" size="sm" onClick={() => setIsFiltersOpen(!isFiltersOpen)}>
               <Filter className="h-4 w-4 mr-2" />
-              <span>{isFiltersOpen ? "Ocultar" : "Mostrar"} Filtros</span>
+              <span>{isFiltersOpen ? t("analysis-hide-filters") : t("analysis-show-filters")} {t("analysis-filters-label")}</span>
               <ChevronsUpDown className="h-4 w-4 ml-2" />
             </Button>
           </div>
@@ -292,7 +305,7 @@ export const Analysis = () => {
             )}
             {showTable && viewDetails && (
               <div>
-                <h2 className="text-2xl font-bold mb-4">Tabela de Jogadores:</h2>
+                <h2 className="text-2xl font-bold mb-4">{t("analysis-table-title")}</h2>
                 <PlayersTable
                   viewId={selectedViewId}
                   columns={columns}

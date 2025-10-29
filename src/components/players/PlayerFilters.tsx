@@ -8,8 +8,10 @@ import { DatePicker } from "@/components/ui/date-picker";
 import { Filter, X } from "lucide-react";
 import { usePlayerStore } from "@/store/playerStore";
 import { Filters } from "@/types/store";
+import { useTranslate } from "@tolgee/react";
 
 export function PlayerFilters() {
+  const { t } = useTranslate();
   const { filters, setFilters, applyFilters, clearFilters } = usePlayerStore();
 
   const updateFilter = (key: keyof Filters, value: Filters[typeof key]) => {
@@ -28,11 +30,11 @@ export function PlayerFilters() {
         <div className="flex items-center justify-between">
           <CardTitle className="flex items-center gap-2">
             <Filter className="h-5 w-5 text-primary" />
-            Filtros
+            {t("filters-title")}
           </CardTitle>
           <Button variant="ghost" size="sm" onClick={clearFilters}>
             <X className="h-4 w-4" />
-            Limpar
+            {t("filters-clear")}
           </Button>
         </div>
       </CardHeader>
@@ -42,7 +44,7 @@ export function PlayerFilters() {
 
         {/* Age Range */}
         <div className="space-y-3">
-          <Label>Idade</Label>
+          <Label>{t("filters-age")}</Label>
           <div className="px-2">
             <Slider
               value={[filters.min_age, filters.max_age]}
@@ -53,8 +55,8 @@ export function PlayerFilters() {
               className="w-full"
             />
             <div className="flex justify-between text-xs text-muted-foreground mt-1">
-              <span>{filters.min_age} anos</span>
-              <span>{filters.max_age} anos</span>
+              <span>{filters.min_age} {t("filters-years")}</span>
+              <span>{filters.max_age} {t("filters-years")}</span>
             </div>
           </div>
         </div>
@@ -63,7 +65,7 @@ export function PlayerFilters() {
 
         {/* Salary Range */}
         <div className="space-y-3">
-          <Label>Salário Mensal</Label>
+          <Label>{t("filters-salary")}</Label>
           <div className="px-2">
             <Slider
               value={[filters.min_salary, filters.max_salary]}
@@ -84,7 +86,7 @@ export function PlayerFilters() {
 
         {/* Games Average */}
         <div className="space-y-3">
-          <Label>Total de Jogos</Label>
+          <Label>{t("filters-games")}</Label>
           <div className="px-2">
             <Slider
               value={[filters.min_games, filters.max_games]}
@@ -105,7 +107,7 @@ export function PlayerFilters() {
 
         {/* Average Rating */}
         <div className="space-y-3">
-          <Label>Nota Média</Label>
+          <Label>{t("filters-rating")}</Label>
           <div className="px-2">
             <Slider
               value={[filters.min_avg_rating, filters.max_avg_rating]}
@@ -126,7 +128,7 @@ export function PlayerFilters() {
 
         {/* Height */}
         <div className="space-y-3">
-          <Label>Altura (cm)</Label>
+          <Label>{t("filters-height")}</Label>
           <div className="px-2">
             <Slider
               value={[filters.min_height, filters.max_height]}
@@ -147,10 +149,10 @@ export function PlayerFilters() {
 
         {/* Contract End Date */}
         <div className="space-y-3">
-          <Label>Fim do Contrato</Label>
+          <Label>{t("filters-contract-end")}</Label>
           <div className="flex flex-row gap-2">
             <div className="w-full">
-              <Label className="text-xs font-light">Depois de</Label>
+              <Label className="text-xs font-light">{t("filters-after")}</Label>
               <DatePicker
                 value={filters.contract_range_start}
                 onChange={(value) => updateFilter("contract_range_start", value)}
@@ -158,7 +160,7 @@ export function PlayerFilters() {
               />
             </div>
             <div className="w-full">
-              <Label className="text-xs font-light">Antes de</Label>
+              <Label className="text-xs font-light">{t("filters-before")}</Label>
               <DatePicker
                 value={filters.contract_range_end}
                 onChange={(value) => updateFilter("contract_range_end", value)}
@@ -171,7 +173,7 @@ export function PlayerFilters() {
       <CardFooter>
         <Button onClick={applyFilters} className="w-full">
           <Filter className="h-4 w-4 mr-2" />
-          Aplicar Filtros
+          {t("filters-apply")}
         </Button>
       </CardFooter>
     </Card>

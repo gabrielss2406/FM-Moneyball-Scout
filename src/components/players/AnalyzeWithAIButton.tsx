@@ -8,6 +8,7 @@ import { BrainCircuit, Lock } from "lucide-react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "../ui/alert-dialog";
 import { Input } from "../ui/input";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../ui/tooltip";
+import { useTranslate } from "@tolgee/react";
 
 interface AnalyzeWithAIButtonProps<TData> {
   viewId?: string;
@@ -16,6 +17,7 @@ interface AnalyzeWithAIButtonProps<TData> {
 }
 
 export function AnalyzeWithAIButton<TData>({ viewId, players, isSelectionMode }: AnalyzeWithAIButtonProps<TData>) {
+  const { t } = useTranslate();
   const { toast } = useToast();
   const { data: usage, isLoading: isUsageLoading } = useUsageInsights();
   const remainingAttempts = usage?.remaining_uses ?? 0;
@@ -31,24 +33,24 @@ export function AnalyzeWithAIButton<TData>({ viewId, players, isSelectionMode }:
     if (isUsageLoading) return;
     if (remainingAttempts <= 0) {
       toast({
-        title: "Tentativas Esgotadas",
-        description: "Você não tem mais tentativas de análise com IA.",
+        title: t("ai-attempts-exhausted"),
+        description: t("ai-attempts-exhausted-desc"),
         variant: "destructive",
       });
       return;
     }
     if (players.length < 2) {
       toast({
-        title: "Número Mínimo de Jogadores",
-        description: "Selecione pelo menos 2 jogadores para analisar.",
+        title: t("ai-min-players"),
+        description: t("ai-min-players-desc"),
         variant: "destructive",
       });
       return;
     }
     if (players.length > 10) {
       toast({
-        title: "Limite de Jogadores Excedido",
-        description: "A análise com IA está disponível apenas para até 10 jogadores.",
+        title: t("ai-max-players"),
+        description: t("ai-max-players-desc"),
         variant: "destructive",
       });
       return;
@@ -59,8 +61,8 @@ export function AnalyzeWithAIButton<TData>({ viewId, players, isSelectionMode }:
   const handleConfirmAnalysis = async () => {
     await analyze({ players: players, viewId, observations });
     toast({
-      title: "Análise concluída!",
-      description: "Os resultados estão disponíveis na tela de Insights.",
+      title: t("ai-analysis-complete"),
+      description: t("ai-analysis-complete-desc"),
     });
     setIsDialogOpen(false);
   };
@@ -79,7 +81,7 @@ export function AnalyzeWithAIButton<TData>({ viewId, players, isSelectionMode }:
                 ) : (
                   <BrainCircuit className="h-4 w-4 mr-2" />
                 )}
-                {isAnalyzing ? 'Analisando...' : isUsageLoading ? 'Carregando...' : `Analisar com IA - ${remainingAttempts}/${limitAttempts}`}
+                {isAnalyzing ? t("ai-analyzing") : isUsageLoading ? t("ai-loading") : `${t("ai-analyze-button")} - ${remainingAttempts}/${limitAttempts}`}
               </Button>
             </span>
           ) : (
@@ -91,39 +93,39 @@ export function AnalyzeWithAIButton<TData>({ viewId, players, isSelectionMode }:
                 ) : (
                   <BrainCircuit className="h-4 w-4 mr-2" />
                 )}
-              {isAnalyzing ? 'Analisando...' : isUsageLoading ? 'Carregando...' : `Analisar com IA - ${remainingAttempts}/${limitAttempts}`}
+              {isAnalyzing ? t("ai-analyzing") : isUsageLoading ? t("ai-loading") : `${t("ai-analyze-button")} - ${remainingAttempts}/${limitAttempts}`}
             </Button>
           )}
         </TooltipTrigger>
         {players.length < 2 && (
           <TooltipContent>
-            <p>Selecione pelo menos 2 jogadores para analisar.</p>
+            <p>{t("ai-tooltip-min")}</p>
           </TooltipContent>
         )}
         {players.length > 10 && (
           <TooltipContent>
-            <p>A análise com IA está disponível apenas para até 10 jogadores.</p>
+            <p>{t("ai-tooltip-max")}</p>
           </TooltipContent>
         )}
       </Tooltip>
       <AlertDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Adicionar Informação</AlertDialogTitle>
+            <AlertDialogTitle>{t("ai-add-info")}</AlertDialogTitle>
             <AlertDialogDescription>
-              Adicione informações extras para a análise (opcional).
+              {t("ai-add-info-desc")}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <Input
-            placeholder="Ex: Focar em jogadores com bom potencial de crescimento."
+            placeholder={t("ai-input-placeholder")}
             value={observations}
             onChange={(e) => setObservations(e.target.value)}
           />
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={isAnalyzing}>Cancelar</AlertDialogCancel>
+            <AlertDialogCancel disabled={isAnalyzing}>{t("players-table-cancel")}</AlertDialogCancel>
             <AlertDialogAction onClick={handleConfirmAnalysis} disabled={isAnalyzing}>
               {isAnalyzing && <Spinner className="h-4 w-4 mr-2" />}
-              Analisar
+              {t("ai-analyze")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

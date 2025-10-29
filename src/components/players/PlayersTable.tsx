@@ -18,6 +18,7 @@ import { usePlayerStore } from "@/store/playerStore";
 import { AnalyzeWithAIButton } from "./AnalyzeWithAIButton";
 import { useFlag } from "@unleash/proxy-client-react";
 import { INVERTED_COLOR_KEYWORDS_INCLUDES, INVERTED_COLOR_KEYWORDS_EXACT } from "@/lib/constants";
+import { useTranslate } from "@tolgee/react";
 
 const getColorForValue = (value: number, min: number, max: number, columnId: string): React.CSSProperties => {
   if (value === null || isNaN(value)) return {};
@@ -171,6 +172,7 @@ export function PlayersTable<TData extends Record<string, unknown> & { id: strin
   requestSort,
   sortConfig,
 }: PlayersTableProps<TData>) {
+  const { t } = useTranslate();
   const [searchTerm, setSearchTerm] = useState("");
   const [columnSearchTerm, setColumnSearchTerm] = useState("");
   const [isFullScreen, setIsFullScreen] = useState(false);
@@ -342,15 +344,15 @@ export function PlayersTable<TData extends Record<string, unknown> & { id: strin
             <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
               <CardTitle className="flex items-center gap-2">
                 <Star className="h-5 w-5 text-primary" />
-                Análise de Jogadores
+                {t("players-table-title")}
                 <Badge variant="secondary" className="ml-2">
-                  {filteredData.length} jogadores
+                  {filteredData.length} {t("players-table-count")}
                 </Badge>
               </CardTitle>
               <div className="relative w-full md:max-w-sm">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
-                  placeholder="Procurar jogadores..."
+                  placeholder={t("players-table-search")}
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="pl-10"
@@ -362,19 +364,19 @@ export function PlayersTable<TData extends Record<string, unknown> & { id: strin
                 <AlertDialogTrigger asChild>
                   <Button variant="outline" size="sm">
                     <RotateCcw className="h-4 w-4 mr-2" />
-                    Resetar
+                    {t("players-table-reset")}
                   </Button>
                 </AlertDialogTrigger>
                 <AlertDialogContent>
                   <AlertDialogHeader>
-                    <AlertDialogTitle>Você tem certeza?</AlertDialogTitle>
+                    <AlertDialogTitle>{t("players-table-reset-title")}</AlertDialogTitle>
                     <AlertDialogDescription>
-                      Isso irá resetar a ordem, a visibilidade das colunas e os jogadores ocultos para o padrão.
+                      {t("players-table-reset-description")}
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
-                    <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                    <AlertDialogAction onClick={handleResetClick}>Confirmar</AlertDialogAction>
+                    <AlertDialogCancel>{t("players-table-cancel")}</AlertDialogCancel>
+                    <AlertDialogAction onClick={handleResetClick}>{t("players-table-confirm")}</AlertDialogAction>
                   </AlertDialogFooter>
                 </AlertDialogContent>
               </AlertDialog>
@@ -383,43 +385,43 @@ export function PlayersTable<TData extends Record<string, unknown> & { id: strin
                 <AlertDialogTrigger asChild>
                   <Button variant="outline" size="sm">
                     <Save className="h-4 w-4 mr-2" />
-                    Salvar
+                    {t("players-table-save")}
                   </Button>
                 </AlertDialogTrigger>
                 <AlertDialogContent>
                   <AlertDialogHeader>
-                    <AlertDialogTitle>Salvar Tabela?</AlertDialogTitle>
+                    <AlertDialogTitle>{t("players-table-save-title")}</AlertDialogTitle>
                     <AlertDialogDescription>
-                      Isso irá todas as linhas, ordenações e filtros dessa tabela.
+                      {t("players-table-save-description")}
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
-                    <AlertDialogCancel>Cancelar</AlertDialogCancel>
-                    <AlertDialogAction onClick={handleSaveClick}>Salvar</AlertDialogAction>
+                    <AlertDialogCancel>{t("players-table-cancel")}</AlertDialogCancel>
+                    <AlertDialogAction onClick={handleSaveClick}>{t("players-table-save")}</AlertDialogAction>
                   </AlertDialogFooter>
                 </AlertDialogContent>
               </AlertDialog>
 
               <Button variant="outline" size="sm" onClick={() => handleExportToXLSX()}>
                 <Download className="h-4 w-4 mr-2" />
-                Exportar
+                {t("players-table-export")}
               </Button>
 
               {selectedPlayers.length > 0 && (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button variant="outline" size="sm">
-                      Ações em Lote ({selectedPlayers.length})
+                      {t("players-table-bulk-actions")} ({selectedPlayers.length})
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
                     <DropdownMenuItem onClick={() => hidePlayers(selectedPlayers)}>
                       <EyeOff className="h-4 w-4 mr-2" />
-                      Ocultar Selecionados
+                      {t("players-table-hide-selected")}
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={() => handleExportToXLSX(filteredData.filter(row => selectedPlayers.includes(row.id)))}>
                       <Download className="h-4 w-4 mr-2" />
-                      Exportar Selecionados
+                      {t("players-table-export-selected")}
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -444,15 +446,15 @@ export function PlayersTable<TData extends Record<string, unknown> & { id: strin
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="outline" size="sm">
-                    Colunas
+                    {t("players-table-columns")}
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-[550px]">
-                  <DropdownMenuLabel>Alternar Colunas</DropdownMenuLabel>
+                  <DropdownMenuLabel>{t("players-table-toggle-columns")}</DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   <div className="px-2 py-1" onPointerDown={(e) => e.stopPropagation()}>
                     <Input
-                      placeholder="Buscar colunas..."
+                      placeholder={t("players-table-search-columns")}
                       value={columnSearchTerm}
                       onChange={(e) => {
                         e.stopPropagation();
@@ -498,7 +500,7 @@ export function PlayersTable<TData extends Record<string, unknown> & { id: strin
                           checked={selectedPlayers.length === filteredData.length && filteredData.length > 0}
                           onCheckedChange={handleSelectAll}
                         />
-                        <span>Ações</span>
+                        <span>{t("players-table-actions")}</span>
                       </div>
                     </TableHead>
                     {visibleColumns.map((column) => (
@@ -600,23 +602,23 @@ export function PlayersTable<TData extends Record<string, unknown> & { id: strin
                                 <Button
                                   variant="outline"
                                   size="sm"
-                                  className="w-full"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    setColumnVisibility((prev) => ({
-                                      ...prev,
-                                      [column.id]: false,
-                                    }));
-                                  }}
-                                >
-                                  <EyeOff className="h-4 w-4 mr-2" />
-                                  Ocultar Coluna
-                                </Button>
-                              </div>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        </div>
-                      </TableHead>
+                                className="w-full"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setColumnVisibility((prev) => ({
+                                    ...prev,
+                                    [column.id]: false,
+                                  }));
+                                }}
+                              >
+                                <EyeOff className="h-4 w-4 mr-2" />
+                                {t("players-table-hide-column")}
+                              </Button>
+                            </div>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </div>
+                    </TableHead>
                     ))}
                   </TableRow>
                 </TableHeader>
@@ -624,7 +626,7 @@ export function PlayersTable<TData extends Record<string, unknown> & { id: strin
                   {filteredData.length === 0 && (
                     <TableRow>
                       <TableCell colSpan={visibleColumns.length + 1} className="h-24 text-muted-foreground">
-                        Nenhum jogador encontrado
+                        {t("players-table-no-players")}
                       </TableCell>
                     </TableRow>
                   )}
