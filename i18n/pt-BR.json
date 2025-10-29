@@ -256,5 +256,18 @@
   "upload-status-error": "Falha no envio",
   "upload-position-placeholder": "Selecione a posição",
   "upload-send-button": "Enviar",
-  "upload-retry-button": "Tentar Novamente"
+  "upload-retry-button": "Tentar Novamente",
+  "login-page-title": "Login",
+  "login-email-label": "E-mail",
+  "login-email-placeholder": "seu@email.com",
+  "login-email-invalid": "E-mail inválido.",
+  "login-password-label": "Senha",
+  "login-password-placeholder": "******",
+  "login-password-min": "A senha deve ter pelo menos 6 caracteres.",
+  "login-remember-label": "Lembrar de mim",
+  "login-submit-button": "Entrar",
+  "login-submit-loading": "Entrando...",
+  "login-error-credentials": "E-mail ou senha inválidos.",
+  "login-error-generic": "Ocorreu um erro ao fazer login. Tente novamente mais tarde.",
+  "logout-button": "Sair"
 }

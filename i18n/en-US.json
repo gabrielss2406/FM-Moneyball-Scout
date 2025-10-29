@@ -256,5 +256,18 @@
   "upload-status-error": "Upload failed",
   "upload-position-placeholder": "Select position",
   "upload-send-button": "Send",
-  "upload-retry-button": "Retry"
+  "upload-retry-button": "Retry",
+  "login-page-title": "Login",
+  "login-email-label": "Email",
+  "login-email-placeholder": "your@email.com",
+  "login-email-invalid": "Invalid email.",
+  "login-password-label": "Password",
+  "login-password-placeholder": "******",
+  "login-password-min": "Password must be at least 6 characters.",
+  "login-remember-label": "Remember me",
+  "login-submit-button": "Sign In",
+  "login-submit-loading": "Signing in...",
+  "login-error-credentials": "Invalid email or password.",
+  "login-error-generic": "An error occurred during login. Please try again later.",
+  "logout-button": "Logout"
 }

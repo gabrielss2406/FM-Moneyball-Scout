@@ -23,14 +23,17 @@ import {
 import { auth } from '@/lib/firebase';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslate } from '@tolgee/react';
+import { LanguageSelector } from '@/components/layout/LanguageSelector';
 
 const formSchema = z.object({
-  email: z.string().email({ message: 'E-mail inválido.' }),
-  password: z.string().min(6, { message: 'A senha deve ter pelo menos 6 caracteres.' }),
-  remember: z.boolean().default(false),
+  email: z.string().email({ message: 'Invalid email' }),
+  password: z.string().min(6, { message: 'Password too short' }),
+  remember: z.boolean().optional(),
 });
 
 export default function Login() {
+  const { t } = useTranslate();
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [showPassword, setShowPassword] = useState<boolean>(false);
@@ -55,9 +58,9 @@ export default function Login() {
     } catch (err) {
       console.log(err.code)
       if (err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found' || err.code === 'auth/invalid-credential') {
-        setError('E-mail ou senha inválidos.');
+        setError(t('login-error-credentials'));
       } else {
-        setError('Ocorreu um erro ao fazer login. Tente novamente mais tarde.');
+        setError(t('login-error-generic'));
       }
     } finally {
       setIsLoading(false);
@@ -65,10 +68,13 @@ export default function Login() {
   }
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gradient-to-br ">
+    <div className="flex items-center justify-center min-h-screen bg-gradient-to-br relative">
+      <div className="absolute top-4 right-4">
+        <LanguageSelector />
+      </div>
       <Card className="w-full max-w-md">
         <CardHeader>
-          <CardTitle className="text-2xl text-center">Login</CardTitle>
+          <CardTitle className="text-2xl text-center">{t('login-page-title')}</CardTitle>
         </CardHeader>
         <CardContent>
           <Form {...form}>
@@ -78,9 +84,9 @@ export default function Login() {
                 name="email"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>E-mail</FormLabel>
+                    <FormLabel>{t('login-email-label')}</FormLabel>
                     <FormControl>
-                      <Input placeholder="seu@email.com" {...field} />
+                      <Input placeholder={t('login-email-placeholder')} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -91,12 +97,12 @@ export default function Login() {
                 name="password"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Senha</FormLabel>
+                    <FormLabel>{t('login-password-label')}</FormLabel>
                     <FormControl>
                       <div className="relative">
                         <Input
                           type={showPassword ? "text" : "password"}
-                          placeholder="******"
+                          placeholder={t('login-password-placeholder')}
                           {...field}
                         />
                         <Button
@@ -132,7 +138,7 @@ export default function Login() {
                     </FormControl>
                     <div className="space-y-1 leading-none">
                       <FormLabel>
-                        Lembrar de mim
+                        {t('login-remember-label')}
                       </FormLabel>
                     </div>
                   </FormItem>
@@ -140,7 +146,7 @@ export default function Login() {
               />
               {error && <p className="text-red-500 text-sm">{error}</p>}
               <Button type="submit" className="w-full" disabled={isLoading}>
-                {isLoading ? 'Entrando...' : 'Entrar'}
+                {isLoading ? t('login-submit-loading') : t('login-submit-button')}
               </Button>
             </form>
           </Form>

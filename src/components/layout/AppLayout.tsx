@@ -91,6 +91,7 @@ function AppSidebar() {
 export function AppLayout({ children }: AppLayoutProps) {
   const navigate = useNavigate();
   const { theme, toggleTheme } = useThemeStore();
+  const { t } = useTranslate();
 
   const handleLogout = async () => {
     try {
@@ -123,7 +124,7 @@ export function AppLayout({ children }: AppLayoutProps) {
               </Button>
               <Button variant="destructive" size="sm" onClick={handleLogout}>
                 <LogOut className="h-4 w-4 mr-2" />
-                Sair
+                {t("logout-button")}
               </Button>
               <div className="w-8 h-8 rounded-full bg-gradient-primary" />
             </div>

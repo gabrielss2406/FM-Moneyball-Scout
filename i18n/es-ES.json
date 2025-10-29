@@ -256,5 +256,18 @@
   "upload-status-error": "Error en el envío",
   "upload-position-placeholder": "Seleccionar posición",
   "upload-send-button": "Enviar",
-  "upload-retry-button": "Reintentar"
+  "upload-retry-button": "Reintentar",
+  "login-page-title": "Iniciar Sesión",
+  "login-email-label": "Correo Electrónico",
+  "login-email-placeholder": "tu@correo.com",
+  "login-email-invalid": "Correo electrónico inválido.",
+  "login-password-label": "Contraseña",
+  "login-password-placeholder": "******",
+  "login-password-min": "La contraseña debe tener al menos 6 caracteres.",
+  "login-remember-label": "Recordarme",
+  "login-submit-button": "Entrar",
+  "login-submit-loading": "Entrando...",
+  "login-error-credentials": "Correo electrónico o contraseña inválidos.",
+  "login-error-generic": "Ocurrió un error al iniciar sesión. Inténtelo de nuevo más tarde.",
+  "logout-button": "Salir"
 }
