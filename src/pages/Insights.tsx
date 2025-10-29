@@ -6,6 +6,14 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Calendar, Clock } from "lucide-react";
 
 const BoldText = ({ text }: { text: string }) => {
   if (!text) return null;
@@ -37,13 +45,24 @@ export const Insights = () => {
   };
 
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleString("pt-BR", {
+    // Garante que a string seja interpretada como UTC adicionando 'Z' se necessário
+    const utcDate = dateString.endsWith('Z') ? dateString : dateString + 'Z';
+    const date = new Date(utcDate);
+    return date.toLocaleString(undefined, {
       day: "2-digit",
       month: "2-digit",
       year: "numeric",
       hour: "2-digit",
       minute: "2-digit",
     });
+  };
+
+  const getSelectedInsightDisplay = () => {
+    if (!selectedInsightId) return null;
+    const insight = insights?.find(i => i._id === selectedInsightId);
+    if (!insight) return null;
+    const viewName = insight.view_name || 'Insight';
+    return `${viewName} - ${formatDate(insight.created_at)}`;
   };
 
   return (
@@ -65,19 +84,29 @@ export const Insights = () => {
                   ) : isError ? (
                     <p className="text-sm text-destructive">{t("insights-error-loading")}</p>
                   ) : insights && insights.length > 0 ? (
-                    <select
-                      id="insight-select"
-                      value={selectedInsightId}
-                      onChange={(e) => setSelectedInsightId(e.target.value)}
-                      className="flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      <option value="">{t("insights-select-placeholder")}</option>
-                      {insights.map((insight) => (
-                        <option key={insight._id} value={insight._id}>
-                          {insight.view_name} - {formatDate(insight.created_at)}
-                        </option>
-                      ))}
-                    </select>
+                    <Select value={selectedInsightId} onValueChange={setSelectedInsightId}>
+                      <SelectTrigger className="w-full">
+                        <SelectValue placeholder={t("insights-select-placeholder")}>
+                          {getSelectedInsightDisplay()}
+                        </SelectValue>
+                      </SelectTrigger>
+                      <SelectContent>
+                        {insights.map((insight) => (
+                          <SelectItem key={insight._id} value={insight._id}>
+                            <div className="flex items-start gap-3 py-1">
+                              <Calendar className="h-4 w-4 mt-0.5 text-muted-foreground flex-shrink-0" />
+                              <div className="flex flex-col gap-0.5 min-w-0">
+                                <span className="font-medium truncate">{insight.view_name || 'Insight'}</span>
+                                <span className="text-xs text-muted-foreground flex items-center gap-1">
+                                  <Clock className="h-3 w-3" />
+                                  {formatDate(insight.created_at)}
+                                </span>
+                              </div>
+                            </div>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   ) : (
                     <p className="text-sm text-muted-foreground">{t("insights-no-history")}</p>
                   )}
