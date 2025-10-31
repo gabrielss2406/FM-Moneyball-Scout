@@ -275,5 +275,21 @@
   "login-submit-loading": "Entrando...",
   "login-error-credentials": "E-mail ou senha inválidos.",
   "login-error-generic": "Ocorreu um erro ao fazer login. Tente novamente mais tarde.",
-  "logout-button": "Sair"
+  "logout-button": "Sair",
+  "register-page-title": "Criar uma conta",
+  "register-name-label": "Nome",
+  "register-name-placeholder": "Seu nome completo",
+  "register-error-email-in-use": "Este e-mail já está em uso.",
+  "register-error-generic": "Ocorreu um erro. Por favor, tente novamente.",
+  "register-submit-loading": "Criando conta...",
+  "register-submit-button": "Criar conta",
+  "register-already-have-account": "Já tem uma conta?",
+  "register-login-link": "Entrar",
+  "login-no-account": "Não tem uma conta?",
+  "login-register-link": "Cadastre-se",
+  "register-confirm-password-label": "Confirme a Senha",
+  "register-confirm-password-placeholder": "Repita sua senha",
+  "register-success-title": "Registro bem-sucedido!",
+  "register-success-description": "Sua conta foi criada com sucesso. Você será redirecionado para a página inicial.",
+  "register-password-mismatch": "As senhas não coincidem"
 }

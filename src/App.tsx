@@ -10,6 +10,7 @@ import NotFound from "./pages/NotFound";
 import Login from "./pages/Login";
 import AuthMiddleware from "./routes/AuthMiddleware";
 import Insights from "./pages/Insights";
+import Register from "./pages/Register";
 
 const queryClient = new QueryClient();
 
@@ -22,6 +23,7 @@ const App = () => (
         <Routes>
           {/* Rota pública */}
           <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
 
           {/* Rotas protegidas */}
           <Route element={<AuthMiddleware />}>

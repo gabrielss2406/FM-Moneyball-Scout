@@ -275,5 +275,19 @@
   "login-submit-loading": "Signing in...",
   "login-error-credentials": "Invalid email or password.",
   "login-error-generic": "An error occurred during login. Please try again later.",
-  "logout-button": "Logout"
+  "logout-button": "Logout",
+  "register-page-title": "Create an account",
+  "register-name-label": "Name",
+  "register-name-placeholder": "Your full name",
+  "register-error-email-in-use": "This email is already in use.",
+  "register-error-generic": "An error occurred. Please try again.",
+  "register-submit-loading": "Creating account...",
+  "register-submit-button": "Create account",
+  "register-already-have-account": "Already have an account?",
+  "register-login-link": "Log in",
+  "login-no-account": "Don't have an account?",
+  "login-register-link": "Sign up",
+  "register-confirm-password-label": "Confirm Password",
+  "register-confirm-password-placeholder": "Repeat your password",
+  "register-password-mismatch": "Passwords don't match"
 }

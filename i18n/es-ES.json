@@ -275,5 +275,19 @@
   "login-submit-loading": "Entrando...",
   "login-error-credentials": "Correo electrónico o contraseña inválidos.",
   "login-error-generic": "Ocurrió un error al iniciar sesión. Inténtelo de nuevo más tarde.",
-  "logout-button": "Salir"
+  "logout-button": "Salir",
+  "register-page-title": "Crear una cuenta",
+  "register-name-label": "Nombre",
+  "register-name-placeholder": "Tu nombre completo",
+  "register-error-email-in-use": "Este correo electrónico ya está en uso.",
+  "register-error-generic": "Ocurrió un error. Por favor, inténtalo de nuevo.",
+  "register-submit-loading": "Creando cuenta...",
+  "register-submit-button": "Crear cuenta",
+  "register-already-have-account": "¿Ya tienes una cuenta?",
+  "register-login-link": "Iniciar sesión",
+  "login-no-account": "¿No tienes una cuenta?",
+  "login-register-link": "Regístrate",
+  "register-confirm-password-label": "Confirmar Contraseña",
+  "register-confirm-password-placeholder": "Repite tu contraseña",
+  "register-password-mismatch": "Las contraseñas no coinciden"
 }

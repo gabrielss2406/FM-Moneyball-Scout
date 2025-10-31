@@ -25,6 +25,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslate } from '@tolgee/react';
 import { LanguageSelector } from '@/components/layout/LanguageSelector';
+import { useFlag } from '@unleash/proxy-client-react';
 
 const formSchema = z.object({
   email: z.string().email({ message: 'Invalid email' }),
@@ -38,6 +39,7 @@ export default function Login() {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const navigate = useNavigate();
+  const isRegistrationEnabled = useFlag('user-registration');
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -150,8 +152,26 @@ export default function Login() {
               </Button>
             </form>
           </Form>
+          {isRegistrationEnabled && (
+            <>
+              <div className="relative my-4">
+                <div className="absolute inset-0 flex items-center">
+                  <span className="w-full border-t" />
+                </div>
+                <div className="relative flex justify-center text-xs uppercase">
+                  <span className="bg-background px-2 text-muted-foreground">
+                    {t('login-no-account')}
+                  </span>
+                </div>
+              </div>
+              <Button variant="outline" className="w-full" onClick={() => navigate('/register')}>
+                {t('login-register-link')}
+              </Button>
+            </>
+          )}
         </CardContent>
       </Card>
     </div>
   );
 }
+
