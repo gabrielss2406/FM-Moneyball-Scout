@@ -20,7 +20,7 @@ export const useAnalyzeWithAI = () => {
 
       const response = await api.post(`/views/${viewId}/insights`, {
         player_data: players,
-        context: observations,
+        observations: observations,
       });
       
       return response.data.insights.insights_data.output;
