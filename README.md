@@ -10,7 +10,7 @@ In the context of Football Manager, this means moving beyond star ratings and me
 
 As Billy Beane's character puts it in the movie *Moneyball*, the goal is to solve the problem of rich teams having an unfair advantage.
 
-[![Watch the "What's the Problem?" scene from Moneyball](https://img.youtube.com/vi/yGf6RoD8E1M/0.jpg)](https://www.youtube.com/watch?v=LHY0KNdjbSo&t=564s)
+[![Inspiration of Moneyball in FM24]](https://www.youtube.com/watch?v=LHY0KNdjbSo&t=564s)
 
 ## ✨ Features
 
