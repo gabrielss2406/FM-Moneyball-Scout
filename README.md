@@ -10,7 +10,7 @@ In the context of Football Manager, this means moving beyond star ratings and me
 
 As Billy Beane's character puts it in the movie *Moneyball*, the goal is to solve the problem of rich teams having an unfair advantage.
 
-[![Inspiration of Moneyball in FM24]](https://www.youtube.com/watch?v=LHY0KNdjbSo&t=564s)
+[Inspiration of Moneyball in FM24](https://www.youtube.com/watch?v=LHY0KNdjbSo&t=564s)
 
 ## ✨ Features
 
@@ -33,7 +33,9 @@ This project was built using a set of modern and robust technologies, focusing o
 -   **Global State Management**: [Zustand](https://zustand-demo.pmnd.rs/)
 -   **Server State Management**: [TanStack Query](https://tanstack.com/query/latest)
 -   **Form Management**: [React Hook Form](https://react-hook-form.com/) + [Zod](https://zod.dev/)
--   **Backend & Authentication**: [Firebase](https://firebase.google.com/)
+-   **Authentication**: [Firebase](https://firebase.google.com/)
+-   **Feature Flags**: [Unleash](https://www.getunleash.io/)
+-   **Internationalization**: [Tolgee](https://tolgee.io/)
 
 ## ⚙️ How to Run the Project Locally
 
