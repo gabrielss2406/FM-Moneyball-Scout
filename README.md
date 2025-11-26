@@ -1,5 +1,9 @@
 # FM Scout Analytics
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/gabrielss2406/FM-Moneyball-Scout/refs/heads/main/src/assets/logo.png?token=GHSAT0AAAAAAC57S5ARPWPFUU6RGQ6CRCGU2JHQ6NQ" alt="FM Moneyball Scout Logo" width="200"/>
+</p>
+
 ## 💡 Concept and Inspiration
 
 ### The Moneyball Philosophy
